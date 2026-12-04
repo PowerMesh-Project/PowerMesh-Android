@@ -16,3 +16,9 @@ local.properties
 
 # Local IDE settings
 /.idea/
+
+# Release signing credentials
+*.jks
+*.keystore
+*.p12
+keystore.properties
