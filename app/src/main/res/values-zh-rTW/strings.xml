@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Navigation -->
+    <string name="devices">裝置</string>
+    <string name="settings">設定</string>
+    <string name="back">← 返回</string>
+
+    <!-- Language -->
+    <string name="language">語言</string>
+    <string name="system_default">跟隨系統</string>
+    <string name="cancel">取消</string>
+
+    <!-- Battery -->
+    <string name="this_device">本機裝置</string>
+    <string name="battery_information">電池資訊</string>
+    <string name="charging_full">充電中／已充滿</string>
+    <string name="not_charging">未充電</string>
+    <string name="unavailable">無法取得</string>
+    <string name="voltage">電壓</string>
+    <string name="temperature">溫度</string>
+
+    <!-- Device -->
+    <string name="device_information">裝置資訊</string>
+    <string name="device_name">裝置名稱</string>
+    <string name="system">作業系統</string>
+    <string name="android_version">Android 版本</string>
+    <string name="api_level">API 等級</string>
+    <string name="source">資料來源</string>
+
+    <!-- About -->
+    <string name="about_powermesh">關於 PowerMesh</string>
+    <string name="local_battery_monitoring">本機電量監測</string>
+</resources>
