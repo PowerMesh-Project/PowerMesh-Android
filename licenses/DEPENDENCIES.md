@@ -1,0 +1,47 @@
+# Third-party license inventory
+
+| Component | License |
+|---|---|
+| androidx.annotation:annotation-jvm:1.9.1 | Apache-2.0 |
+| androidx.collection:collection-jvm:1.5.0 | Apache-2.0 |
+| androidx.collection:collection-ktx:1.5.0 | Apache-2.0 |
+| androidx.compose.animation:animation-android:1.10.4 | Apache-2.0 |
+| androidx.compose.animation:animation-core-android:1.10.4 | Apache-2.0 |
+| androidx.compose.foundation:foundation-android:1.10.4 | Apache-2.0 |
+| androidx.compose.foundation:foundation-layout-android:1.10.4 | Apache-2.0 |
+| androidx.compose.material:material-ripple-android:1.10.4 | Apache-2.0 |
+| androidx.compose.material3:material3-android:1.4.0 | Apache-2.0 |
+| androidx.compose.runtime:runtime-android:1.10.4 | Apache-2.0 |
+| androidx.compose.runtime:runtime-annotation-android:1.10.4 | Apache-2.0 |
+| androidx.compose.runtime:runtime-retain-android:1.10.4 | Apache-2.0 |
+| androidx.compose.runtime:runtime-saveable-android:1.10.4 | Apache-2.0 |
+| androidx.compose.ui:ui-android:1.10.4 | Apache-2.0 |
+| androidx.compose.ui:ui-geometry-android:1.10.4 | Apache-2.0 |
+| androidx.compose.ui:ui-graphics-android:1.10.4 | Apache-2.0 |
+| androidx.compose.ui:ui-text-android:1.10.4 | Apache-2.0 |
+| androidx.compose.ui:ui-tooling-preview-android:1.10.4 | Apache-2.0 |
+| androidx.compose.ui:ui-unit-android:1.10.4 | Apache-2.0 |
+| androidx.compose.ui:ui-util-android:1.10.4 | Apache-2.0 |
+| androidx.core:core:1.16.0 | Apache-2.0 |
+| androidx.core:core-ktx:1.16.0 | Apache-2.0 |
+| androidx.core:core-viewtree:1.0.0 | Apache-2.0 |
+| androidx.lifecycle:lifecycle-common-java8:2.9.4 | Apache-2.0 |
+| androidx.lifecycle:lifecycle-common-jvm:2.9.4 | Apache-2.0 |
+| androidx.lifecycle:lifecycle-livedata:2.9.4 | Apache-2.0 |
+| androidx.lifecycle:lifecycle-livedata-core:2.9.4 | Apache-2.0 |
+| androidx.lifecycle:lifecycle-livedata-core-ktx:2.9.4 | Apache-2.0 |
+| androidx.lifecycle:lifecycle-process:2.9.4 | Apache-2.0 |
+| androidx.lifecycle:lifecycle-runtime-android:2.9.4 | Apache-2.0 |
+| androidx.lifecycle:lifecycle-runtime-compose-android:2.9.4 | Apache-2.0 |
+| androidx.lifecycle:lifecycle-runtime-ktx-android:2.9.4 | Apache-2.0 |
+| androidx.lifecycle:lifecycle-viewmodel:2.9.4 | Apache-2.0 |
+| androidx.lifecycle:lifecycle-viewmodel-android:2.9.4 | Apache-2.0 |
+| androidx.lifecycle:lifecycle-viewmodel-ktx:2.9.4 | Apache-2.0 |
+| androidx.lifecycle:lifecycle-viewmodel-savedstate-android:2.9.4 | Apache-2.0 |
+| androidx.profileinstaller:profileinstaller:1.4.0 | Apache-2.0 |
+| androidx.savedstate:savedstate-android:1.3.2 | Apache-2.0 |
+| androidx.savedstate:savedstate-compose-android:1.3.2 | Apache-2.0 |
+| androidx.savedstate:savedstate-ktx:1.3.2 | Apache-2.0 |
+| androidx.transition:transition:1.6.0 | Apache-2.0 |
+| androidx.window:window:1.5.0 | Apache-2.0 |
+| androidx.window:window-core-android:1.5.0 | Apache-2.0 |
