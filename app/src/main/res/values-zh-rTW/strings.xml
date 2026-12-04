@@ -4,31 +4,154 @@
     <!-- Navigation -->
     <string name="devices">裝置</string>
     <string name="settings">設定</string>
-    <string name="back">← 返回</string>
+    <string name="device_unavailable">裝置無法使用</string>
+    <string name="back_to_devices">返回裝置列表</string>
 
     <!-- Language -->
     <string name="language">語言</string>
     <string name="system_default">跟隨系統</string>
     <string name="cancel">取消</string>
 
-    <!-- Battery -->
+    <!-- Server -->
+    <string name="server_ip">伺服器 IP</string>
+    <string name="server_address">伺服器位址</string>
+    <string name="connect">連線</string>
+    <string name="connecting">連線中…</string>
+    <string name="last_sync">最後同步</string>
+    <string name="never">尚未同步</string>
+
+    <!-- Monitoring -->
+    <string name="background_monitoring">背景監控</string>
+    <string name="enable_monitoring">啟用監控</string>
+    <string name="running">運行中</string>
+    <string name="stopped">已停止</string>
+    <string name="running_interval">運行中 · 每 %1$d 秒</string>
+    <string name="stopped_interval">已停止 · 每 %1$d 秒</string>
+    <string name="synchronization">同步</string>
+    <string name="sync_interval">同步間隔</string>
+    <string name="current_interval">目前間隔：%1$d 秒</string>
+    <string name="seconds">秒</string>
+    <string name="save_interval">儲存間隔</string>
+
+    <!-- Device Status -->
+    <string name="device_status_rules">裝置狀態規則</string>
+    <string name="online">在線</string>
+    <string name="idle">閒置</string>
+    <string name="offline">離線</string>
+    <string name="local">本機</string>
+    <string name="unknown">未知</string>
+    <string name="last_seen">最後回報</string>
+    <string name="online_threshold">在線時間門檻</string>
+    <string name="offline_threshold">離線時間門檻</string>
+    <string name="edit_color">編輯顏色</string>
+    <string name="save_rules">儲存規則</string>
+    <string name="unsaved_changes">尚未儲存的變更</string>
+    <string name="settings_saved">設定已儲存</string>
+
+    <!-- Color Picker -->
+    <string name="status_color">狀態顏色</string>
+    <string name="red">紅色</string>
+    <string name="green">綠色</string>
+    <string name="blue">藍色</string>
+    <string name="hex_color">HEX 色碼</string>
+    <string name="apply">套用</string>
+
+    <string name="back_to_settings">← 設定</string>
+    <string name="interval">間隔</string>
+    <string name="interval_range">15～86400 秒</string>
+    <string name="interval_warning">較短的同步間隔可能增加電量消耗。</string>
+    <string name="invalid_time_range">無效的時間範圍</string>
+    <string name="online_range">最後回報未滿 %1$s 秒</string>
+    <string name="idle_range">最後回報 %1$s～未滿 %2$s 秒</string>
+    <string name="offline_range">最後回報達 %1$s 秒以上</string>
+    <string name="status_rule_requirement">必須符合：0 &lt; 在線門檻 &lt; 離線門檻 ≤ 604800 秒</string>
     <string name="this_device">本機裝置</string>
+    <string name="remote_device">遠端裝置</string>
+    <string name="my_devices">我的裝置 · %1$d</string>
+    <string name="edit">編輯</string>
+    <string name="done">完成</string>
+    <string name="save">儲存</string>
+    <string name="saving">儲存中…</string>
+    <string name="back">← 返回</string>
+    <string name="rename_device">重新命名裝置</string>
+    <string name="reset_device_name">恢復原始名稱</string>
+    <string name="device_name">裝置名稱</string>
+    <string name="device_id">裝置識別碼</string>
+    <string name="device_information">裝置資訊</string>
     <string name="battery_information">電池資訊</string>
     <string name="charging_full">充電中／已充滿</string>
     <string name="not_charging">未充電</string>
     <string name="unavailable">無法取得</string>
     <string name="voltage">電壓</string>
     <string name="temperature">溫度</string>
-
-    <!-- Device -->
-    <string name="device_information">裝置資訊</string>
-    <string name="device_name">裝置名稱</string>
     <string name="system">作業系統</string>
-    <string name="android_version">Android 版本</string>
-    <string name="api_level">API 等級</string>
     <string name="source">資料來源</string>
+    <string name="last_updated">最後更新</string>
+    <string name="shrink">← 縮小</string>
+    <string name="expand">放大 →</string>
+    <string name="just_now">剛剛</string>
+    <string name="seconds_ago">%1$d 秒前</string>
+    <string name="minutes_ago">%1$d 分鐘前</string>
+    <string name="hours_ago">%1$d 小時前</string>
+    <string name="days_ago">%1$d 天前</string>
+    <string name="last_seen_format">最後回報：%1$s</string>
+    <string name="notification_channel_name">電量監控</string>
+    <string name="notification_channel_description">PowerMesh 背景電量同步服務</string>
+    <string name="notification_starting">正在啟動電量監控…</string>
+    <string name="notification_synced">電量：%1$d%% · 已同步</string>
+    <string name="notification_sync_failed">電量：%1$d%% · 同步失敗</string>
+    <string name="notification_retrying">連線失敗 · 正在重試</string>
+    <string name="notification_stop">停止監控</string>
+    <string name="message_wait_for_rename">請等待裝置重新命名完成</string>
+    <string name="message_invalid_server">無效的伺服器位址</string>
+    <string name="message_settings_saved">設定已成功儲存</string>
+    <string name="message_invalid_device_name">裝置名稱必須包含 1～64 個字元</string>
+    <string name="message_device_renamed">裝置名稱已成功更新</string>
+    <string name="message_rename_pending">名稱已儲存，正在等待同步</string>
+    <string name="message_rename_failed">裝置重新命名失敗</string>
+    <string name="message_notification_permission">請允許通知權限以啟用背景監控</string>
+    <string name="message_monitoring_start_failed">無法啟動背景監控</string>
+    <string name="message_monitoring_permission_denied">監控權限遭拒</string>
 
-    <!-- About -->
-    <string name="about_powermesh">關於 PowerMesh</string>
-    <string name="local_battery_monitoring">本機電量監測</string>
+    <!-- Developer Tools -->
+    <string name="developer_tools">開發者工具</string>
+    <string name="developer_tools_description">進階除錯與實驗功能</string>
+    <string name="request_editor">請求編輯器</string>
+    <string name="request_editor_description">檢視與自訂遙測請求</string>
+    <string name="request_enable_override">啟用請求覆寫</string>
+    <string name="request_override_active">請求覆寫已啟用</string>
+    <string name="request_override_inactive">請求覆寫已停用</string>
+    <string name="request_original">原始請求</string>
+    <string name="request_custom_json">自訂 JSON</string>
+    <string name="request_outgoing">最後送出的請求</string>
+    <string name="request_http_status">HTTP 狀態碼</string>
+    <string name="request_response">回應內容</string>
+    <string name="request_error">網路錯誤</string>
+    <string name="request_last_time">最後請求時間</string>
+    <string name="request_valid_json">有效的 JSON 物件</string>
+    <string name="request_invalid_json">無效的 JSON 物件</string>
+    <string name="request_reset">重設</string>
+    <string name="request_warning_title">實驗性功能</string>
+    <string name="request_warning">自訂 JSON 將改變傳送至伺服器的資料。修改裝置識別碼可能覆寫其他裝置紀錄。請使用獨立的測試裝置識別碼及自己管理的伺服器。</string>
+    <string name="request_reset_message">停用請求覆寫並恢復預設設定？</string>
+    <string name="request_run">執行</string>
+    <string name="request_ready">待執行</string>
+    <string name="request_success">成功</string>
+    <string name="request_failed">錯誤</string>
+    <string name="battery_alerts">電量通知</string>
+    <string name="battery_alert_add">新增電量通知</string>
+    <string name="battery_alert_rule_count">已設定 %1$d 條規則</string>
+    <string name="battery_alert_rule_summary">電量 %1$s %2$d%%</string>
+    <string name="battery_alert_edit">編輯電量通知</string>
+    <string name="battery_alert_level">電量</string>
+    <string name="battery_alert_level_hint">請輸入0 至 100 的數值</string>
+    <string name="battery_alert_condition">觸發條件</string>
+    <string name="battery_alert_greater">大於</string>
+    <string name="battery_alert_equal">等於</string>
+    <string name="battery_alert_less">小於</string>
+    <string name="battery_alert_device">監測裝置</string>
+    <string name="battery_alert_select_device">選擇裝置</string>
+    <string name="battery_alert_delete">刪除</string>
+    <string name="battery_alert_delete_message">確定要刪除這條電量通知規則嗎？</string>
+
 </resources>

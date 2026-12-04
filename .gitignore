@@ -22,3 +22,23 @@ local.properties
 *.keystore
 *.p12
 keystore.properties
+
+# Local credentials
+keystore.properties
+signing.properties
+key.properties
+.env
+.env.*
+!.env.example
+
+# Private keys
+*.key
+*.pfx
+
+# Module build outputs
+**/build/
+
+# Editor backup files
+*~
+*.swp
+*.swo
