@@ -6,7 +6,9 @@ The dependencies listed below are distributed under Apache License 2.0, based on
 
 Apache License 2.0 text: [licenses/Apache-2.0.txt](licenses/Apache-2.0.txt)
 
-## Runtime dependencies
+## Release dependency graph
+
+This inventory includes runtime libraries, platform variants, BOMs and metadata modules. Not every listed component is embedded in the APK.
 
 | Dependency | Version | License |
 |---|---|---|
