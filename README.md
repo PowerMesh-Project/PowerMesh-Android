@@ -1,127 +1,124 @@
 # PowerMesh
 
-An open-source, local-first, self-hosted battery monitoring
-application for Android, with experimental Wear OS support.
+**繁體中文** | [English](README.en.md)
 
-PowerMesh brings battery information from multiple devices
-into a unified dashboard, giving users greater control
-over their own device data.
+PowerMesh 是一款開源、以本機優先（Local-first）及自架服務為設計理念的 Android 電量監測應用程式，並提供實驗性的 Wear OS 支援。
 
-## Release Status
+透過統一的儀表板整合多台裝置的電量資訊，讓使用者自主掌握裝置資料。
 
-- Android: v0.2.0 release candidate
-- Wear OS: Experimental — development paused
-- Wear OS APK is not included in the v0.2.0 release.
+## 發布狀態
 
-Wear OS source code is retained for future development.
-The current release build has a known startup compatibility issue.
+- Android：v0.2.0 候選發布版本
+- Wear OS：實驗性功能，暫緩開發
+- v0.2.0 不提供 Wear OS APK
 
-## Features
+Wear OS 原始碼將保留供未來開發。目前的 Wear OS Release 版本存在已知的啟動相容性問題。
 
-### Battery Monitoring
+## 功能
 
-- Real-time local battery monitoring
-- Battery level and charging status
-- Battery voltage and temperature
-- Device information
-- Offline local battery monitoring
+### 電量監測
 
-### Cross-Device Monitoring
+- 即時監測本機電量
+- 電量百分比與充電狀態
+- 電池電壓與溫度
+- 裝置資訊
+- 離線本機電量監測
 
-- Self-hosted server integration
-- Remote device battery monitoring
-- Automatic and manual synchronization
-- Customizable device dashboard
-- Device renaming
-- Online, idle and offline status detection
-- Background battery synchronization
+### 跨裝置監測
 
-### Wear OS (Experimental)
+- 自架伺服器整合
+- 遠端裝置電量監測
+- 自動與手動同步
+- 可自訂的裝置儀表板
+- 裝置重新命名
+- 在線、閒置及離線狀態偵測
+- 背景電量同步
 
-> Development is currently paused.
-> The following features are not considered production-ready.
+### Wear OS（實驗性）
 
-- Watch battery monitoring
-- Battery data synchronization through Wear OS Data Layer
-- Watch face complication support
+> 目前暫緩開發，以下功能尚未達到正式發布的穩定程度。
 
-### Developer Tools
+- 手錶電量監測
+- 透過 Wear OS Data Layer 同步電量資料
+- 錶面複雜功能（Complication）支援
 
-- Configurable server URL
-- Server connection testing
-- HTTP request inspection
-- Custom JSON request editor
-- Manual API request execution
+### 開發者工具
 
-### Other Features
+- 可自訂伺服器 URL
+- 伺服器連線測試
+- HTTP 請求檢視
+- 自訂 JSON 請求編輯器
+- 手動執行 API 請求
 
-- English and Traditional Chinese
-- Configurable monitoring settings
-- Battery alert configuration (experimental)
+### 其他功能
 
-## Architecture
+- 英文與繁體中文介面
+- 可自訂監測設定
+- 電量警示設定（實驗性）
 
-PowerMesh is designed around a self-hosted architecture.
+## 系統架構
 
-    Android Phone ──────────┐
-    Android Tablet ─────────┤
-                            ├── PowerMesh Server
-    Linux Client ───────────┤
-                            │
-    Wear OS ── Android ────┘
+PowerMesh 採用自架伺服器架構。
 
-The server stores battery telemetry and makes device
-information available to connected clients.
+```text
+Android 手機 ──────────┐
+Android 平板 ──────────┤
+                       ├── PowerMesh Server
+Linux 客戶端 ──────────┤
+                       │
+Wear OS ── Android ────┘
+```
 
-Users can operate their own server without relying
-on a centralized PowerMesh cloud service.
+伺服器負責儲存電量遙測資料，並提供裝置資訊給已連線的客戶端。使用者可以自行運行伺服器，不必依賴集中式 PowerMesh 雲端服務。
 
-## Requirements
+## 系統需求
 
-| Platform | Minimum requirement |
+| 平台 | 最低需求 |
 |---|---|
-| Android | Android 8.0 (API 26) |
-| Wear OS (Experimental) | API 30 |
-| Server | Compatible PowerMesh Server |
+| Android | Android 8.0（API 26） |
+| Wear OS（實驗性） | API 30 |
+| 伺服器 | 相容的 PowerMesh Server |
 
-Wear OS Data Layer synchronization currently requires
-Google Play Services.
+目前 Wear OS Data Layer 同步需要 Google Play Services。
 
-## Privacy
+## 隱私與資料自主權
 
-PowerMesh follows a local-first and self-hosted approach.
+- 不需要 PowerMesh 帳號
+- 本機電量監測可離線運作
+- 使用者自行選擇伺服器
+- 電量遙測資料傳送至設定的伺服器
+- 不需要集中式 PowerMesh 雲端服務
 
-- No PowerMesh account required
-- Local battery monitoring works offline
-- Users choose their own server
-- Battery telemetry is sent to the configured server
-- No centralized PowerMesh cloud service required
+遠端伺服器連線建議使用 HTTPS 或可信任的私人 VPN。
 
-HTTPS or a trusted private VPN is recommended for
-remote server connections.
+## 從原始碼編譯
 
-## Build from Source
-
-Requirements:
+需求：
 
 - Android SDK 37
-- Compatible JDK and Android Gradle Plugin environment
+- 相容的 JDK 與 Android Gradle Plugin 環境
 
-Build Android:
+編譯 Android Debug APK：
 
-    ./gradlew :app:assembleDebug
+```bash
+./gradlew :app:assembleDebug
+```
 
-Build Wear OS (experimental development only):
+編譯 Wear OS（僅供實驗性開發）：
 
-    ./gradlew :wear:assembleDebug
+```bash
+./gradlew :wear:assembleDebug
+```
 
-Build Android release:
+編譯 Android Release APK：
 
-    ./gradlew :app:assembleRelease
+```bash
+./gradlew :app:assembleRelease
+```
 
-Release APKs may require signing before installation.
+Release APK 安裝前可能需要另外簽署。
 
-## Technology Stack
+## 技術堆疊
 
 - Kotlin
 - Jetpack Compose
@@ -134,100 +131,66 @@ Release APKs may require signing before installation.
 - JSON
 - Wear OS Data Layer
 
-## Project Structure
+## 專案結構
 
-    PowerMesh/
-    ├── app/                    Android application
-    ├── wear/                   Wear OS application
-    ├── gradle/                 Build configuration
-    ├── licenses/               Third-party licenses
-    ├── LICENSE
-    ├── LICENSE-EXCEPTION.md
-    └── THIRD_PARTY_NOTICES.md
+```text
+PowerMesh/
+├── app/                    Android 應用程式
+├── wear/                   Wear OS 應用程式
+├── gradle/                 建置設定
+├── licenses/               第三方授權文件
+├── README.md               繁體中文文件
+├── README.en.md            英文文件
+├── LICENSE
+├── LICENSE-EXCEPTION.md
+└── THIRD_PARTY_NOTICES.md
+```
 
-## Roadmap
+## 開發路線圖
 
-- [x] Local battery monitoring
-- [x] Self-hosted server integration
-- [x] Cross-device monitoring
-- [x] Customizable dashboard
-- [x] Background synchronization
-- [ ] Stable Wear OS integration (development paused)
-- [x] Developer tools
-- [x] English and Traditional Chinese
-- [ ] Complete battery alert system
-- [ ] Bluetooth accessory integration
-- [ ] Meshtastic integration
-- [ ] GMS-independent synchronization
-- [ ] Improved server authentication
-- [ ] Additional platform support
+- [x] 本機電量監測
+- [x] 自架伺服器整合
+- [x] 跨裝置監測
+- [x] 可自訂儀表板
+- [x] 背景同步
+- [ ] 穩定的 Wear OS 整合（暫緩開發）
+- [x] 開發者工具
+- [x] 英文與繁體中文
+- [ ] 完整電量警示系統
+- [ ] 藍牙周邊裝置整合
+- [ ] Meshtastic 整合
+- [ ] 探索不依賴 GMS 的同步方案
+- [ ] 改善伺服器身分驗證
+- [ ] 支援更多平台
 
-## 繁體中文
+## 開發理念
 
-PowerMesh 是一款開源、以本機優先及自架服務為設計理念的
-跨裝置電量監測應用程式。
+軟體應該讓每個人都能使用，也讓對技術感到好奇的人能夠理解其運作方式。
 
-PowerMesh 希望讓使用者能夠自由取得、管理及理解自己的裝置資訊，
-而不必完全依賴特定廠商的封閉生態系。
+- 實用性與穩定性優先
+- 開源開發
+- 使用者控制權與資料自主權
+- 本機優先架構
+- 自架基礎設施
+- 技術透明度
+- 盡可能降低平台依賴
+- 透過實驗與實作學習
 
-### 發布狀態
+優先採用開放技術與標準協定，但在功能與穩定性需要時，接受必要的專有 SDK。探索替代方案不應以犧牲現有功能為代價。
 
-- Android：v0.2.0 候選發布版本
-- Wear OS：實驗性功能，暫緩開發
-- v0.2.0 不提供 Wear OS APK
+技術應該賦予使用者更多選擇，而不是將使用者限制在特定生態系中。
 
-Wear OS 原始碼將繼續保留，待啟動相容性問題修復後再恢復開發。
+## 參與貢獻
 
-### 主要功能
+歡迎程式碼貢獻、錯誤回報、功能建議與技術討論。
 
-- 即時電量、電壓、溫度及充電狀態監測
-- 自架伺服器與跨裝置電量同步
-- 自訂裝置儀表板
-- 裝置在線、閒置及離線狀態偵測
-- 背景電量同步
-- Wear OS 手錶支援（實驗性，暫緩開發）
-- HTTP 請求檢視與 JSON 編輯器
-- 英文及繁體中文介面
+## 授權
 
-本機電量監測不需要網路連線。
-跨裝置同步則可透過使用者自行架設的伺服器完成。
+PowerMesh 採用 GNU General Public License v3.0 only（GPL-3.0-only），並針對指定的 Google Play Services 函式庫提供額外連結許可。
 
-目前 Wear OS Data Layer 通訊仍依賴 Google Play Services，
-未來將探索不依賴 GMS 的替代方案。
+- [GPL-3.0 授權](LICENSE)
+- [額外連結許可](LICENSE-EXCEPTION.md)
+- [第三方授權聲明](THIRD_PARTY_NOTICES.md)
+- [依賴授權清單](licenses/DEPENDENCIES.md)
 
-## Development Philosophy
-
-Software should be accessible to everyone,
-and understandable to those who are curious.
-
-PowerMesh is built around the following principles:
-
-- Open-source development
-- User control and data ownership
-- Local-first architecture
-- Self-hosted infrastructure
-- Technical transparency
-- Platform independence
-- Learning through experimentation
-
-Technology should empower users rather than
-restrict them to a particular ecosystem.
-
-## Contributing
-
-Contributions, bug reports, feature suggestions,
-and technical discussions are welcome.
-
-## License
-
-PowerMesh is licensed under the GNU General Public License
-v3.0 only (GPL-3.0-only), with an additional linking
-permission for specified Google Play Services libraries.
-
-- [GPL-3.0 License](LICENSE)
-- [Linking Exception](LICENSE-EXCEPTION.md)
-- [Third-Party Notices](THIRD_PARTY_NOTICES.md)
-- [Dependency License Inventory](licenses/DEPENDENCIES.md)
-
-Third-party components remain subject to their own licenses.
-Combined binary redistribution requirements remain under review.
+第三方元件仍適用各自的授權條款。組合二進位檔案的散布授權要求仍在審查中。
