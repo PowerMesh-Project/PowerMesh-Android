@@ -13,16 +13,16 @@ android {
         applicationId = "com.xier.powermesh"
         minSdk = 26
         targetSdk = 37
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.2.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     buildTypes {
         debug {
-            applicationIdSuffix = ".mvp"
-            versionNameSuffix = "-mvp"
+            applicationIdSuffix = ".debug"
+            versionNameSuffix = "-debug"
         }
 
         release {
@@ -42,6 +42,8 @@ android {
 }
 
 dependencies {
+    implementation(libs.okhttp)
+    implementation("com.google.android.gms:play-services-wearable:19.0.0")
     implementation("androidx.appcompat:appcompat:1.7.1")
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)

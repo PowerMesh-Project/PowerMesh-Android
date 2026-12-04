@@ -2,11 +2,11 @@
 
 PowerMesh Android is licensed under GPL-3.0-only.
 
-The dependencies listed below are distributed under Apache License 2.0, based on the reviewed dependency metadata and upstream project license information.
+PowerMesh uses third-party components under multiple licenses. Third-party components remain subject to their respective license terms.
 
 Apache License 2.0 text: [licenses/Apache-2.0.txt](licenses/Apache-2.0.txt)
 
-## Release dependency graph
+## Original MVP dependency inventory
 
 This inventory includes runtime libraries, platform variants, BOMs and metadata modules. Not every listed component is embedded in the APK.
 
@@ -137,3 +137,48 @@ Guava ListenableFuture 1.0:
 Copyright (C) 2007 The Guava Authors.
 
 Additional upstream copyright and NOTICE requirements must be preserved where applicable.
+
+## Full integration dependency notices
+
+The following components have been identified during the
+Android and Wear OS integration review.
+
+| Component | License |
+|---|---|
+| OkHttp 4.12.0 | Apache-2.0 |
+| Okio 3.6.0 | Apache-2.0 |
+| Wear Compose 1.5.6 | Apache-2.0 |
+| Wear Tiles 1.5.0 | Apache-2.0 |
+| Wear ProtoLayout 1.3.0 | Apache-2.0, except separately licensed components |
+| ProtoLayout External Protobuf 1.3.0 | BSD-3-Clause |
+| Watch Face Complications 1.2.1 | Apache-2.0 |
+| Guava | Apache-2.0 (parent POM metadata) |
+| Checker Qual | MIT (POM metadata) |
+| Error Prone Annotations | Apache-2.0 |
+| Google Play Services | Android SDK License |
+
+### Google Play Services
+
+Wear OS Data Layer functionality depends on Google Play Services.
+
+Google Play Services is not licensed under the PowerMesh GPL license.
+Its use is subject to applicable Google SDK terms.
+
+https://developer.android.com/studio/terms.html
+
+GPL compatibility and combined binary redistribution remain
+under review. See LICENSE-EXCEPTION.md for the additional linking permission.
+
+### Additional notices
+
+Original third-party license and notice files are preserved in
+[licenses/third-party/](licenses/third-party/).
+
+The OkHttp Public Suffix NOTICE is preserved alongside its
+third-party license records.
+
+See [licenses/DEPENDENCIES.md](licenses/DEPENDENCIES.md)
+for the collected license file inventory.
+
+This inventory is preliminary and does not certify that all
+redistribution requirements have been satisfied.
