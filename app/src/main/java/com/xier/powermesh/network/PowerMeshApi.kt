@@ -24,20 +24,12 @@ object PowerMeshApi {
 
     suspend fun uploadTelemetry(
         telemetry: TelemetryRequest,
-        inspect: Boolean = false,
-        overrideJson: String? = null
+        inspect: Boolean = false
     ): Boolean = withContext(Dispatchers.IO) {
 
         val originalJson = telemetry.toJson()
 
-        val outgoingJson = if (overrideJson != null) {
-            RequestOverride.apply(
-                originalJson = originalJson,
-                overrideJson = overrideJson
-            )
-        } else {
-            originalJson
-        }
+        val outgoingJson = originalJson
         val timestamp = System.currentTimeMillis()
 
         var statusCode: Int? = null

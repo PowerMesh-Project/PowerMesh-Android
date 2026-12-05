@@ -1,20 +1,23 @@
 package com.xier.powermesh.service
 
-import com.xier.powermesh.R
-
-import androidx.core.content.ContextCompat
-
 import android.app.Service
 import android.app.NotificationManager
 import android.content.Intent
+import android.os.Build
 import android.os.IBinder
 import android.util.Log
 
+import androidx.core.content.ContextCompat
+
+import com.xier.powermesh.R
 import com.xier.powermesh.data.BatteryRepository
+import com.xier.powermesh.data.BatteryAlertSettings
+import com.xier.powermesh.data.BatteryAlertMonitor
+import com.xier.powermesh.data.DeviceInfo
+import com.xier.powermesh.data.DeviceType
+import com.xier.powermesh.data.MonitoringSettings
 
 import kotlinx.coroutines.*
-
-import com.xier.powermesh.data.MonitoringSettings
 import kotlinx.coroutines.flow.collectLatest
 
 class BatteryMonitorService : Service() {
@@ -44,7 +47,11 @@ class BatteryMonitorService : Service() {
 
         MonitoringSettings.initialize(applicationContext)
 
+        BatteryAlertSettings.initialize(applicationContext)
+
         BatteryNotification.createChannel(this)
+
+        BatteryAlertNotifier.createChannel(this)
 
         Log.d(TAG, "Service created")
     }
@@ -66,7 +73,9 @@ class BatteryMonitorService : Service() {
             BatteryNotification.NOTIFICATION_ID,
             BatteryNotification.build(
                 this,
-                localizedString(R.string.notification_starting)
+                localizedString(
+                    R.string.notification_starting
+                )
             )
         )
 
@@ -118,6 +127,26 @@ class BatteryMonitorService : Service() {
 
             val battery = repository.getLocalBattery()
 
+            val serverUrl = repository.getServerUrl()
+
+            // Local battery alerts
+
+            val localDevice = DeviceInfo(
+                id = repository.localDeviceId,
+                name = Build.MODEL,
+                type = DeviceType.ANDROID,
+                battery = battery,
+                isLocal = true
+            )
+
+            BatteryAlertMonitor.process(
+                context = applicationContext,
+                device = localDevice,
+                serverUrl = serverUrl
+            )
+
+            // Upload battery telemetry
+
             val success =
                 repository.uploadLocalBattery()
 
@@ -125,14 +154,24 @@ class BatteryMonitorService : Service() {
 
             val message = if (success) {
 
-                localizedString(R.string.notification_synced, battery.level)
+                localizedString(
+                    R.string.notification_synced,
+                    battery.level
+                )
 
             } else {
 
-                localizedString(R.string.notification_sync_failed, battery.level)
+                localizedString(
+                    R.string.notification_sync_failed,
+                    battery.level
+                )
             }
 
             updateNotification(message)
+
+            // Remote battery alerts
+
+            checkRemoteAlerts()
 
             Log.d(
                 TAG,
@@ -150,7 +189,67 @@ class BatteryMonitorService : Service() {
             Log.e(TAG, "Background sync failed", e)
 
             updateNotification(
-                localizedString(R.string.notification_retrying)
+                localizedString(
+                    R.string.notification_retrying
+                )
+            )
+        }
+    }
+
+    private suspend fun checkRemoteAlerts() {
+
+        if (!BatteryAlertSettings.enabled.value) {
+            return
+        }
+
+        val serverUrl = repository.getServerUrl()
+
+        val hasRemoteRules =
+            BatteryAlertSettings.rules.value.any { rule ->
+
+                rule.enabled &&
+                        rule.serverUrl == serverUrl &&
+                        rule.deviceId != repository.localDeviceId
+            }
+
+        if (!hasRemoteRules) {
+            return
+        }
+
+        try {
+
+            val devices =
+                repository.getRemoteDevices()
+
+            currentCoroutineContext().ensureActive()
+
+            if (serverUrl != repository.getServerUrl()) {
+                return
+            }
+
+            devices
+                .filterNot {
+                    it.id == repository.localDeviceId
+                }
+                .forEach { device ->
+
+                    BatteryAlertMonitor.process(
+                        context = applicationContext,
+                        device = device,
+                        serverUrl = serverUrl
+                    )
+                }
+
+        } catch (e: CancellationException) {
+
+            throw e
+
+        } catch (e: Exception) {
+
+            Log.e(
+                TAG,
+                "Remote battery alert check failed",
+                e
             )
         }
     }
@@ -173,7 +272,6 @@ class BatteryMonitorService : Service() {
             )
         )
     }
-
 
     private fun localizedString(
         resId: Int,

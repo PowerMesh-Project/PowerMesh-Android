@@ -16,7 +16,11 @@ data class BatteryAlertRule(
 
     val serverUrl: String,
 
-    val enabled: Boolean = true
+    val enabled: Boolean = true,
+
+    val notificationTitle: String = "",
+
+    val notificationMessage: String = ""
 
 ) {
 

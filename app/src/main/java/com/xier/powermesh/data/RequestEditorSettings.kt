@@ -6,14 +6,12 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 data class RequestEditorConfig(
-    val enabled: Boolean = false,
     val overrideJson: String = "{}"
 )
 
 object RequestEditorSettings {
 
     private const val PREFS_NAME = "request_editor_settings"
-    private const val KEY_ENABLED = "enabled"
     private const val KEY_OVERRIDE_JSON = "override_json"
 
     private val _config =
@@ -21,6 +19,7 @@ object RequestEditorSettings {
 
     val config = _config.asStateFlow()
 
+    @Synchronized
     fun initialize(context: Context) {
 
         val prefs = context.applicationContext
@@ -35,21 +34,25 @@ object RequestEditorSettings {
         ) ?: "{}"
 
         _config.value = if (RequestOverride.isValid(json)) {
+
             RequestEditorConfig(
-                enabled = prefs.getBoolean(
-                    KEY_ENABLED,
-                    false
-                ),
                 overrideJson = json
             )
+
         } else {
+
             RequestEditorConfig()
         }
+
+        // Remove legacy automatic override settings.
+        prefs.edit()
+            .remove("enabled")
+            .apply()
     }
 
+    @Synchronized
     fun save(
         context: Context,
-        enabled: Boolean,
         overrideJson: String
     ): Boolean {
 
@@ -64,12 +67,11 @@ object RequestEditorSettings {
             )
 
         prefs.edit()
-            .putBoolean(KEY_ENABLED, enabled)
             .putString(KEY_OVERRIDE_JSON, overrideJson)
+            .remove("enabled")
             .apply()
 
         _config.value = RequestEditorConfig(
-            enabled = enabled,
             overrideJson = overrideJson
         )
 
@@ -77,9 +79,9 @@ object RequestEditorSettings {
     }
 
     fun reset(context: Context) {
+
         save(
             context = context,
-            enabled = false,
             overrideJson = "{}"
         )
     }

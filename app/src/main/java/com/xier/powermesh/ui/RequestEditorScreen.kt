@@ -46,18 +46,12 @@ fun RequestEditorScreen(
     val snapshot by
     RequestInspector.manualRequest.collectAsState()
 
-    var enabled by rememberSaveable {
-        mutableStateOf(config.enabled)
+    var initialized by rememberSaveable {
+        mutableStateOf(false)
     }
 
     var json by rememberSaveable {
-        mutableStateOf(
-            if (config.overrideJson == "{}") {
-                RequestTemplate.create(context)
-            } else {
-                config.overrideJson
-            }
-        )
+        mutableStateOf("")
     }
 
     var isSending by remember {
@@ -72,53 +66,85 @@ fun RequestEditorScreen(
         mutableStateOf(false)
     }
 
-    var pendingRun by rememberSaveable {
-        mutableStateOf(false)
+    LaunchedEffect(Unit) {
+
+        RequestEditorSettings.initialize(
+            context.applicationContext
+        )
+
+        if (!initialized) {
+
+            val savedJson =
+                RequestEditorSettings.config.value.overrideJson
+
+            json = if (savedJson == "{}") {
+
+                RequestTemplate.create(context)
+
+            } else {
+
+                savedJson
+            }
+
+            initialized = true
+        }
     }
 
     val isValid = remember(json) {
+
         RequestOverride.isValid(json)
     }
 
     val hasChanges =
-        enabled != config.enabled ||
-                json != config.overrideJson
+        json != config.overrideJson
 
     val unavailable =
         stringResource(R.string.unavailable)
 
     val requestTime =
         if (snapshot.timestamp > 0) {
+
             SimpleDateFormat(
                 "yyyy-MM-dd HH:mm:ss",
                 locale
             ).format(Date(snapshot.timestamp))
+
         } else {
+
             unavailable
         }
 
-    fun saveRequest(run: Boolean) {
+    // Only called after explicit user confirmation.
+    fun runRequest() {
 
-        val saved = RequestEditorSettings.save(
-            context,
-            enabled,
-            json
-        )
-
-        if (!saved || !run) return
+        if (!initialized || !isValid || isSending) {
+            return
+        }
 
         val payload = json
+
+        val saved = RequestEditorSettings.save(
+            context = context,
+            overrideJson = payload
+        )
+
+        if (!saved) {
+            return
+        }
 
         isSending = true
 
         scope.launch {
+
             try {
+
                 val result =
                     PowerMeshApi.sendCustomRequest(payload)
 
                 RequestInspector.recordManual(result)
 
             } catch (e: CancellationException) {
+
                 throw e
 
             } catch (e: Exception) {
@@ -133,6 +159,7 @@ fun RequestEditorScreen(
                 )
 
             } finally {
+
                 isSending = false
             }
         }
@@ -156,26 +183,30 @@ fun RequestEditorScreen(
                 onClick = onBack,
                 enabled = !isSending
             ) {
+
                 Text(stringResource(R.string.back))
             }
 
             Spacer(Modifier.weight(1f))
 
             TextButton(
-                enabled = !isSending,
+                enabled = initialized && !isSending,
                 onClick = {
                     showReset = true
                 }
             ) {
+
                 Text(
                     stringResource(R.string.request_reset)
                 )
             }
 
             TextButton(
-                enabled = isValid && !isSending,
+                enabled = initialized &&
+                        isValid &&
+                        !isSending,
+
                 onClick = {
-                    pendingRun = true
                     showConfirmation = true
                 }
             ) {
@@ -210,6 +241,7 @@ fun RequestEditorScreen(
             modifier = Modifier
                 .weight(1f)
                 .verticalScroll(rememberScrollState()),
+
             verticalArrangement =
                 Arrangement.spacedBy(16.dp)
         ) {
@@ -220,158 +252,195 @@ fun RequestEditorScreen(
                     MaterialTheme.typography.headlineLarge
             )
 
+            // Manual request information
+
             Card(
                 modifier = Modifier.fillMaxWidth()
             ) {
 
-                Row(
+                Column(
                     modifier = Modifier.padding(16.dp),
-                    verticalAlignment =
-                        Alignment.CenterVertically
+                    verticalArrangement =
+                        Arrangement.spacedBy(8.dp)
                 ) {
 
                     Text(
                         stringResource(
-                            R.string.request_enable_override
+                            R.string.request_manual_only
                         ),
-                        modifier = Modifier.weight(1f)
+                        style =
+                            MaterialTheme.typography.titleMedium,
+                        color =
+                            MaterialTheme.colorScheme.primary
                     )
 
-                    Switch(
-                        checked = enabled,
-                        enabled = !isSending,
-                        onCheckedChange = {
-                            enabled = it
-                        }
+                    Text(
+                        stringResource(
+                            R.string.request_manual_description
+                        ),
+                        style =
+                            MaterialTheme.typography.bodyMedium
                     )
                 }
             }
 
-            if (config.enabled) {
-
-                Text(
-                    stringResource(
-                        R.string.request_override_active
-                    ),
-                    color = MaterialTheme.colorScheme.error
-                )
-            }
+            // JSON editor
 
             OutlinedTextField(
                 value = json,
+
                 onValueChange = {
                     json = it
                 },
-                enabled = !isSending,
+
+                enabled = initialized && !isSending,
+
                 modifier = Modifier.fillMaxWidth(),
+
                 label = {
+
                     Text(
                         stringResource(
                             R.string.request_custom_json
                         )
                     )
                 },
+
                 minLines = 10,
                 maxLines = 20,
-                isError = !isValid,
+
+                isError = initialized && !isValid,
+
                 textStyle =
                     MaterialTheme.typography.bodyMedium.copy(
                         fontFamily = FontFamily.Monospace
                     ),
+
                 supportingText = {
-                    Text(
-                        stringResource(
-                            if (isValid)
-                                R.string.request_valid_json
-                            else
-                                R.string.request_invalid_json
+
+                    if (initialized) {
+
+                        Text(
+                            stringResource(
+                                if (isValid)
+                                    R.string.request_valid_json
+                                else
+                                    R.string.request_invalid_json
+                            )
                         )
-                    )
+                    }
                 }
             )
+
+            // HTTP status
 
             RequestResultCard(
                 title = stringResource(
                     R.string.request_http_status
                 ),
+
                 value = snapshot.statusCode
                     ?.toString() ?: unavailable,
+
                 snapshot = snapshot
             )
+
+            // Response body
 
             RequestResultCard(
                 title = stringResource(
                     R.string.request_response
                 ),
+
                 value = prettyJson(
                     snapshot.responseBody
                         ?: snapshot.error
                         ?: unavailable
                 ),
+
                 snapshot = snapshot
             )
+
+            // Last request time
 
             Text(
                 text = stringResource(
                     R.string.request_last_time
                 ) + ": " + requestTime,
+
                 style =
                     MaterialTheme.typography.bodySmall
             )
 
-            Text(
-                stringResource(
-                    if (hasChanges)
-                        R.string.unsaved_changes
-                    else
-                        R.string.settings_saved
-                ),
-                style =
-                    MaterialTheme.typography.bodySmall
-            )
+            if (initialized) {
+
+                Text(
+                    stringResource(
+                        if (hasChanges)
+                            R.string.unsaved_changes
+                        else
+                            R.string.settings_saved
+                    ),
+
+                    style =
+                        MaterialTheme.typography.bodySmall
+                )
+            }
 
             Spacer(Modifier.height(8.dp))
         }
     }
 
+    // Run confirmation
+
     if (showConfirmation) {
 
         AlertDialog(
+
             onDismissRequest = {
                 showConfirmation = false
             },
+
             title = {
+
                 Text(
                     stringResource(
                         R.string.request_warning_title
                     )
                 )
             },
+
             text = {
+
                 Text(
                     stringResource(
                         R.string.request_warning
                     )
                 )
             },
+
             confirmButton = {
 
                 TextButton(
+
+                    enabled = initialized &&
+                            isValid &&
+                            !isSending,
+
                     onClick = {
+
                         showConfirmation = false
-                        saveRequest(pendingRun)
+
+                        runRequest()
                     }
                 ) {
+
                     Text(
-                        stringResource(
-                            if (pendingRun)
-                                R.string.request_run
-                            else
-                                R.string.apply
-                        )
+                        stringResource(R.string.request_run)
                     )
                 }
             },
+
             dismissButton = {
 
                 TextButton(
@@ -379,6 +448,7 @@ fun RequestEditorScreen(
                         showConfirmation = false
                     }
                 ) {
+
                     Text(
                         stringResource(R.string.cancel)
                     )
@@ -387,51 +457,64 @@ fun RequestEditorScreen(
         )
     }
 
+    // Reset confirmation
+
     if (showReset) {
 
         AlertDialog(
+
             onDismissRequest = {
                 showReset = false
             },
+
             title = {
+
                 Text(
                     stringResource(R.string.request_reset)
                 )
             },
+
             text = {
+
                 Text(
                     stringResource(
                         R.string.request_reset_message
                     )
                 )
             },
+
             confirmButton = {
 
                 TextButton(
+
                     onClick = {
 
                         val template =
                             RequestTemplate.create(context)
 
-                        RequestEditorSettings.save(
-                            context,
-                            false,
-                            template
-                        )
+                        val saved =
+                            RequestEditorSettings.save(
+                                context = context,
+                                overrideJson = template
+                            )
 
-                        enabled = false
-                        json = template
+                        if (saved) {
 
-                        RequestInspector.clearManual()
+                            json = template
+
+                            RequestInspector.clearManual()
+                        }
 
                         showReset = false
                     }
                 ) {
+
                     Text(
                         stringResource(R.string.request_reset)
                     )
                 }
             },
+
             dismissButton = {
 
                 TextButton(
@@ -439,6 +522,7 @@ fun RequestEditorScreen(
                         showReset = false
                     }
                 ) {
+
                     Text(
                         stringResource(R.string.cancel)
                     )
@@ -455,7 +539,8 @@ private fun RequestResultCard(
     snapshot: RequestSnapshot
 ) {
 
-    val hasResult = snapshot.timestamp > 0
+    val hasResult =
+        snapshot.timestamp > 0
 
     val success =
         snapshot.error == null &&
@@ -464,6 +549,7 @@ private fun RequestResultCard(
                 } == true
 
     val statusColor = when {
+
         !hasResult ->
             MaterialTheme.colorScheme.onSurfaceVariant
 
@@ -476,8 +562,11 @@ private fun RequestResultCard(
 
     val statusText = stringResource(
         when {
+
             !hasResult -> R.string.request_ready
+
             success -> R.string.request_success
+
             else -> R.string.request_failed
         }
     )
@@ -494,8 +583,7 @@ private fun RequestResultCard(
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                verticalAlignment =
-                    Alignment.CenterVertically
+                verticalAlignment = Alignment.CenterVertically
             ) {
 
                 Text(
@@ -513,10 +601,12 @@ private fun RequestResultCard(
                     Text(
                         text = statusText,
                         color = statusColor,
+
                         modifier = Modifier.padding(
                             horizontal = 10.dp,
                             vertical = 4.dp
                         ),
+
                         style =
                             MaterialTheme.typography.labelMedium
                     )
@@ -527,6 +617,7 @@ private fun RequestResultCard(
 
                 Text(
                     value,
+
                     style =
                         MaterialTheme.typography.bodyMedium.copy(
                             fontFamily = FontFamily.Monospace
@@ -540,6 +631,8 @@ private fun RequestResultCard(
 private fun prettyJson(value: String): String {
 
     return runCatching {
+
         JSONObject(value).toString(4)
+
     }.getOrDefault(value)
 }

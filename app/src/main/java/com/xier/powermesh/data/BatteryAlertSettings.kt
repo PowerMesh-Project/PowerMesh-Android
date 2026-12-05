@@ -56,21 +56,33 @@ object BatteryAlertSettings {
 
                 for (i in 0 until array.length()) {
 
-                    val item = array.getJSONObject(i)
+                    val rule = runCatching {
 
-                    val rule = BatteryAlertRule(
-                        id = item.getString("id"),
-                        deviceId = item.getString("device_id"),
-                        deviceName = item.getString("device_name"),
-                        condition = BatteryAlertCondition.valueOf(
-                            item.getString("condition")
-                        ),
-                        threshold = item.getInt("threshold"),
-                        serverUrl = item.getString("server_url"),
-                        enabled = item.optBoolean("enabled", true)
-                    )
+                        val item = array.getJSONObject(i)
 
-                    if (rule.isValid()) {
+                        BatteryAlertRule(
+                            id = item.getString("id"),
+                            deviceId = item.getString("device_id"),
+                            deviceName = item.getString("device_name"),
+                            condition = BatteryAlertCondition.valueOf(
+                                item.getString("condition")
+                            ),
+                            threshold = item.getInt("threshold"),
+                            serverUrl = item.getString("server_url"),
+                            enabled = item.optBoolean("enabled", true),
+                            notificationTitle = item.optString(
+                                "notification_title",
+                                ""
+                            ),
+                            notificationMessage = item.optString(
+                                "notification_message",
+                                ""
+                            )
+                        )
+
+                    }.getOrNull()
+
+                    if (rule != null && rule.isValid()) {
                         add(rule)
                     }
                 }
@@ -156,6 +168,16 @@ object BatteryAlertSettings {
                     put("threshold", rule.threshold)
                     put("server_url", rule.serverUrl)
                     put("enabled", rule.enabled)
+
+                    put(
+                        "notification_title",
+                        rule.notificationTitle
+                    )
+
+                    put(
+                        "notification_message",
+                        rule.notificationMessage
+                    )
                 }
             )
         }

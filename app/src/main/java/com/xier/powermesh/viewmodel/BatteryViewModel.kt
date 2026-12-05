@@ -1,9 +1,5 @@
 package com.xier.powermesh.viewmodel
 
-import com.xier.powermesh.ui.UiText
-
-import com.xier.powermesh.R
-
 import android.app.Application
 import android.os.Build
 import android.util.Log
@@ -11,12 +7,16 @@ import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 
+import com.xier.powermesh.R
+import com.xier.powermesh.ui.UiText
+import com.xier.powermesh.data.BatteryAlertMonitor
 import com.xier.powermesh.data.BatteryInfo
 import com.xier.powermesh.data.BatteryRepository
 import com.xier.powermesh.data.DeviceInfo
 import com.xier.powermesh.data.DeviceType
 import com.xier.powermesh.data.ServerStatus
 import com.xier.powermesh.network.ServerUrlValidator
+import com.xier.powermesh.service.MonitoringState
 
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancelAndJoin
@@ -32,8 +32,6 @@ import kotlinx.coroutines.flow.update
 import java.io.IOException
 import java.time.format.DateTimeParseException
 import org.json.JSONException
-
-import com.xier.powermesh.service.MonitoringState
 
 class BatteryViewModel(
     application: Application
@@ -88,9 +86,24 @@ class BatteryViewModel(
     val isSyncing: StateFlow<Boolean> =
         _isSyncing.asStateFlow()
 
+    private val _isRenaming =
+        MutableStateFlow(false)
+
+    val isRenaming: StateFlow<Boolean> =
+        _isRenaming.asStateFlow()
+
+    private val _renameMessage =
+        MutableStateFlow<UiText?>(null)
+
+    val renameMessage: StateFlow<UiText?> =
+        _renameMessage.asStateFlow()
+
     init {
+
         refreshBattery()
+
         observeBattery()
+
         startAutoSync()
     }
 
@@ -106,6 +119,7 @@ class BatteryViewModel(
         viewModelScope.launch {
 
             repository.observeLocalBattery().collect { info ->
+
                 updateLocalDevice(info)
             }
         }
@@ -162,25 +176,31 @@ class BatteryViewModel(
 
         _batteryInfo.value = info
 
+        val existingDevice = _devices.value.find {
+            it.id == repository.localDeviceId
+        }
+
+        val localDevice = DeviceInfo(
+            id = repository.localDeviceId,
+            name = existingDevice?.name ?: Build.MODEL,
+            type = DeviceType.ANDROID,
+            battery = info,
+            isLocal = true
+        )
+
         _devices.update { currentDevices ->
-
-            val existingDevice = currentDevices.find {
-                it.id == repository.localDeviceId
-            }
-
-            val localDevice = DeviceInfo(
-                id = repository.localDeviceId,
-                name = existingDevice?.name ?: Build.MODEL,
-                type = DeviceType.ANDROID,
-                battery = info,
-                isLocal = true
-            )
 
             listOf(localDevice) +
                     currentDevices.filterNot {
                         it.id == localDevice.id
                     }
         }
+
+        BatteryAlertMonitor.process(
+            context = getApplication<Application>(),
+            device = localDevice,
+            serverUrl = repository.getServerUrl()
+        )
     }
 
     private suspend fun uploadBattery(): Boolean {
@@ -199,7 +219,11 @@ class BatteryViewModel(
 
         } catch (e: IOException) {
 
-            Log.e("PowerMeshAPI", "Upload error", e)
+            Log.e(
+                "PowerMeshAPI",
+                "Upload error",
+                e
+            )
 
             false
         }
@@ -209,14 +233,22 @@ class BatteryViewModel(
 
         return try {
 
+            val serverUrl =
+                repository.getServerUrl()
+
             val remoteDevices =
                 repository.getRemoteDevices()
 
+            if (serverUrl != repository.getServerUrl()) {
+                return false
+            }
+
             _devices.update { currentDevices ->
 
-                val serverLocalDevice = remoteDevices.find {
-                    it.id == repository.localDeviceId
-                }
+                val serverLocalDevice =
+                    remoteDevices.find {
+                        it.id == repository.localDeviceId
+                    }
 
                 val localDevices = currentDevices
                     .filter { it.isLocal }
@@ -231,6 +263,22 @@ class BatteryViewModel(
                 localDevices + remoteDevices.filterNot {
                     it.id == repository.localDeviceId
                 }
+            }
+
+            if (!MonitoringState.isRunning.value) {
+
+                remoteDevices
+                    .filterNot {
+                        it.id == repository.localDeviceId
+                    }
+                    .forEach { device ->
+
+                        BatteryAlertMonitor.process(
+                            context = getApplication<Application>(),
+                            device = device,
+                            serverUrl = serverUrl
+                        )
+                    }
             }
 
             Log.d(
@@ -264,7 +312,8 @@ class BatteryViewModel(
 
         _serverStatus.value = ServerStatus.CONNECTING
 
-        val online = repository.checkServerHealth()
+        val online =
+            repository.checkServerHealth()
 
         _serverStatus.value = if (online) {
 
@@ -298,9 +347,11 @@ class BatteryViewModel(
 
     fun syncNow() {
 
-        if (_isSyncing.value ||
+        if (
+            _isSyncing.value ||
             _isRenaming.value ||
-            settingsJob?.isActive == true) {
+            settingsJob?.isActive == true
+        ) {
             return
         }
 
@@ -310,19 +361,25 @@ class BatteryViewModel(
     }
 
     fun saveServerUrl(url: String) {
+
         if (_isRenaming.value) {
+
             _settingsMessage.value =
                 UiText(R.string.message_wait_for_rename)
 
             return
         }
+
         val normalizedUrl =
             url.trim().trimEnd('/')
 
         if (!ServerUrlValidator.isValid(normalizedUrl)) {
 
             _settingsMessage.value =
-                UiText(R.string.message_invalid_server, isError = true)
+                UiText(
+                    R.string.message_invalid_server,
+                    isError = true
+                )
 
             return
         }
@@ -333,7 +390,6 @@ class BatteryViewModel(
 
         settingsJob = viewModelScope.launch {
 
-            // 停止舊伺服器的同步工作
             syncJob?.cancelAndJoin()
 
             repository.setServerUrl(normalizedUrl)
@@ -347,7 +403,6 @@ class BatteryViewModel(
             _serverStatus.value =
                 ServerStatus.UNKNOWN
 
-            // 清除舊伺服器的遠端裝置資料
             _devices.update { currentDevices ->
 
                 currentDevices
@@ -359,47 +414,51 @@ class BatteryViewModel(
 
             _lastSync.value = null
 
-            // 使用新網址重新開始同步
+            refreshBattery()
+
             startAutoSync()
         }
     }
 
     fun clearRenameMessage() {
+
         _renameMessage.value = null
     }
-
-    private val _isRenaming = MutableStateFlow(false)
-
-    val isRenaming: StateFlow<Boolean> =
-        _isRenaming.asStateFlow()
-
-    private val _renameMessage = MutableStateFlow<UiText?>(null)
-
-    val renameMessage: StateFlow<UiText?> =
-        _renameMessage.asStateFlow()
 
     fun renameDevice(
         deviceId: String,
         displayName: String?
     ) {
-        if (_isRenaming.value ||
-            settingsJob?.isActive == true) {
+
+        if (
+            _isRenaming.value ||
+            settingsJob?.isActive == true
+        ) {
             return
         }
 
-        val normalizedName = displayName?.trim()
+        val normalizedName =
+            displayName?.trim()
 
-        if (normalizedName != null &&
-            (normalizedName.isBlank() ||
-                    normalizedName.length > 64)) {
+        if (
+            normalizedName != null &&
+            (
+                    normalizedName.isBlank() ||
+                            normalizedName.length > 64
+                    )
+        ) {
 
             _renameMessage.value =
-                UiText(R.string.message_invalid_device_name, isError = true)
+                UiText(
+                    R.string.message_invalid_device_name,
+                    isError = true
+                )
 
             return
         }
 
         _isRenaming.value = true
+
         _renameMessage.value = null
 
         viewModelScope.launch {
@@ -415,18 +474,29 @@ class BatteryViewModel(
 
                 if (success) {
 
-                    val refreshed = downloadDevices()
+                    val refreshed =
+                        downloadDevices()
 
                     _renameMessage.value = if (refreshed) {
-                        UiText(R.string.message_device_renamed)
+
+                        UiText(
+                            R.string.message_device_renamed
+                        )
+
                     } else {
-                        UiText(R.string.message_rename_pending)
+
+                        UiText(
+                            R.string.message_rename_pending
+                        )
                     }
 
                 } else {
 
                     _renameMessage.value =
-                        UiText(R.string.message_rename_failed, isError = true)
+                        UiText(
+                            R.string.message_rename_failed,
+                            isError = true
+                        )
                 }
 
             } finally {
@@ -437,5 +507,4 @@ class BatteryViewModel(
             }
         }
     }
-
 }

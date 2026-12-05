@@ -5,13 +5,12 @@ import android.os.Build
 
 import com.xier.powermesh.network.PowerMeshApi
 import com.xier.powermesh.network.TelemetryRequest
+import com.xier.powermesh.network.ApiConfig
 
 import kotlinx.coroutines.flow.Flow
 
-import java.time.Instant
 import java.time.OffsetDateTime
 
-import com.xier.powermesh.network.ApiConfig
 class BatteryRepository(context: Context) {
 
     private val localSource =
@@ -20,14 +19,26 @@ class BatteryRepository(context: Context) {
     private val deviceIdentity =
         DeviceIdentity(context.applicationContext)
 
+    private val serverSettings =
+        ServerSettings(context.applicationContext)
+
     val localDeviceId: String =
         deviceIdentity.getDeviceId()
 
+    init {
+
+        ApiConfig.setBaseUrl(
+            serverSettings.getServerUrl()
+        )
+    }
+
     fun getLocalBattery(): BatteryInfo {
+
         return localSource.getBatteryInfo()
     }
 
     fun observeLocalBattery(): Flow<BatteryInfo> {
+
         return localSource.observeBattery()
     }
 
@@ -48,18 +59,14 @@ class BatteryRepository(context: Context) {
             isCharging = battery.isCharging
         )
 
-        val config = RequestEditorSettings.config.value
+        // Normal telemetry must never use custom requests.
 
         return PowerMeshApi.uploadTelemetry(
             telemetry = telemetry,
-            inspect = true,
-            overrideJson = if (config.enabled) {
-                config.overrideJson
-            } else {
-                null
-            }
+            inspect = true
         )
     }
+
     suspend fun getRemoteDevices(): List<DeviceInfo> {
 
         return PowerMeshApi.getDevices()
@@ -68,11 +75,14 @@ class BatteryRepository(context: Context) {
 
                 DeviceInfo(
                     id = remote.deviceId,
+
                     name = remote.displayName
                         ?.takeIf { it.isNotBlank() }
                         ?: remote.deviceName,
 
-                    type = when (remote.deviceType.lowercase()) {
+                    type = when (
+                        remote.deviceType.lowercase()
+                    ) {
 
                         "android" -> DeviceType.ANDROID
 
@@ -99,17 +109,6 @@ class BatteryRepository(context: Context) {
                     ).toInstant().toEpochMilli()
                 )
             }
-    }
-
-    private val serverSettings =
-        ServerSettings(context.applicationContext)
-
-    init {
-        RequestEditorSettings.initialize(context.applicationContext)
-
-        ApiConfig.setBaseUrl(
-            serverSettings.getServerUrl()
-        )
     }
 
     fun getServerUrl(): String {
@@ -141,5 +140,4 @@ class BatteryRepository(context: Context) {
             displayName = displayName
         )
     }
-
 }
