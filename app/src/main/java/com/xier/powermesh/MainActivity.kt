@@ -33,15 +33,12 @@ import android.os.Build
 import android.widget.Toast
 
 import androidx.activity.result.contract.ActivityResultContracts
-
 import com.xier.powermesh.service.BatteryMonitorService
 import com.xier.powermesh.service.MonitoringState
-
 import com.xier.powermesh.ui.BackgroundMonitoringScreen
-
 import com.xier.powermesh.data.MonitoringSettings
-
 import com.xier.powermesh.data.DeviceStatusSettings
+import com.xier.powermesh.ui.AboutScreen
 
 class MainActivity : AppCompatActivity() {
 
@@ -103,7 +100,8 @@ class MainActivity : AppCompatActivity() {
                             currentScreen == AppScreen.DEVELOPER_TOOLS ||
                             currentScreen == AppScreen.REQUEST_EDITOR ||
                             currentScreen == AppScreen.BATTERY_ALERTS ||
-                            currentScreen == AppScreen.BATTERY_ALERT_EDITOR,
+                            currentScreen == AppScreen.BATTERY_ALERT_EDITOR ||
+                            currentScreen == AppScreen.ABOUT,
 
                 onBack = {
                     when (currentScreen) {
@@ -130,6 +128,10 @@ class MainActivity : AppCompatActivity() {
 
                         AppScreen.BATTERY_ALERT_EDITOR -> {
                             currentScreen = AppScreen.BATTERY_ALERTS
+                        }
+
+                        AppScreen.ABOUT -> {
+                            currentScreen = AppScreen.SETTINGS
                         }
 
                         else -> Unit
@@ -290,6 +292,10 @@ class MainActivity : AppCompatActivity() {
                                         currentScreen = AppScreen.BATTERY_ALERTS
                                     },
 
+                                    onOpenAbout = {
+                                        currentScreen = AppScreen.ABOUT
+                                    },
+
                                     onOpenDeveloperTools = {
                                         currentScreen = AppScreen.DEVELOPER_TOOLS
                                     },
@@ -331,6 +337,14 @@ class MainActivity : AppCompatActivity() {
                                 )
                             }
 
+
+                            AppScreen.ABOUT -> {
+                                AboutScreen(
+                                    onBack = {
+                                        currentScreen = AppScreen.SETTINGS
+                                    }
+                                )
+                            }
 
                             AppScreen.DEVELOPER_TOOLS -> {
                                 DeveloperToolsScreen(

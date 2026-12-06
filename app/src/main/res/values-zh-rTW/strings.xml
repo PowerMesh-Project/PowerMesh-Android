@@ -168,5 +168,11 @@
 
     <string name="request_manual_only">僅手動發送請求</string>
     <string name="request_manual_description">僅在點擊執行並確認後發送請求，不會影響正常裝置的自動電量同步。</string>
+    <string name="about_app">關於此軟體</string>
+    <string name="about_app_description">版本與專案資訊</string>
+    <string name="about_version">版本 %1$s</string>
+    <string name="about_github">GitHub 專案</string>
+    <string name="about_github_description">查看專案與原始碼</string>
+    <string name="about_link_failed">無法開啟專案頁面</string>
 
 </resources>

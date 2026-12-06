@@ -168,7 +168,12 @@
     <string name="battery_alert_channel_description">Notifications triggered by battery alert rules.</string>
     <string name="battery_alert_default_title">{device} battery alert</string>
     <string name="battery_alert_default_message" formatted="false">Battery level: {battery}% (Condition: {condition} {threshold}%)</string>
-
     <string name="request_manual_only">Manual requests only</string>
     <string name="request_manual_description">Requests are sent only when you press Run and confirm. Automatic battery synchronization is not affected.</string>
+    <string name="about_app">About PowerMesh</string>
+    <string name="about_app_description">Version and project information</string>
+    <string name="about_version">Version %1$s</string>
+    <string name="about_github">GitHub Project</string>
+    <string name="about_github_description">View the project and source code</string>
+    <string name="about_link_failed">Unable to open the project page</string>
 </resources>
