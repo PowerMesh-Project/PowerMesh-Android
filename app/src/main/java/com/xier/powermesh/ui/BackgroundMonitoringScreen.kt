@@ -19,6 +19,8 @@ import androidx.compose.ui.unit.dp
 import com.xier.powermesh.ui.components.SyncIntervalCard
 import com.xier.powermesh.ui.components.DeviceStatusRulesCard
 
+import com.xier.powermesh.ui.components.BackButton
+
 @Composable
 fun BackgroundMonitoringScreen(
     isMonitoring: Boolean,
@@ -37,18 +39,17 @@ fun BackgroundMonitoringScreen(
             Arrangement.spacedBy(16.dp)
     ) {
 
-        TextButton(
-            onClick = onBack
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(stringResource(R.string.back_to_settings))
+            BackButton(onBack = onBack)
+
+            Text(
+                text = stringResource(R.string.background_monitoring),
+                style = MaterialTheme.typography.headlineMedium
+            )
         }
-
-        Text(
-            text = stringResource(R.string.background_monitoring),
-
-            style =
-                MaterialTheme.typography.headlineMedium
-        )
 
         Card(
             modifier = Modifier.fillMaxWidth(),

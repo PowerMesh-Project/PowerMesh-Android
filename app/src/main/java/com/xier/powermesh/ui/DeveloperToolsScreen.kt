@@ -9,6 +9,9 @@ import androidx.compose.ui.unit.dp
 
 import com.xier.powermesh.R
 
+import androidx.compose.ui.Alignment
+import com.xier.powermesh.ui.components.BackButton
+
 @Composable
 fun DeveloperToolsScreen(
     onBack: () -> Unit,
@@ -22,9 +25,15 @@ fun DeveloperToolsScreen(
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
 
-        TextButton(onClick = onBack) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            BackButton(onBack = onBack)
+
             Text(
-                stringResource(R.string.back_to_settings)
+                text = stringResource(R.string.developer_tools),
+                style = MaterialTheme.typography.headlineMedium
             )
         }
 

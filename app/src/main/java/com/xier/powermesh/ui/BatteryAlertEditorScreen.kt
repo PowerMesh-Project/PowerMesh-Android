@@ -23,6 +23,8 @@ import com.xier.powermesh.data.BatteryAlertRule
 import com.xier.powermesh.data.BatteryAlertSettings
 import com.xier.powermesh.data.DeviceInfo
 
+import com.xier.powermesh.ui.components.BackButton
+
 @Composable
 fun BatteryAlertEditorScreen(
     devices: List<DeviceInfo>,
@@ -105,9 +107,7 @@ fun BatteryAlertEditorScreen(
             verticalAlignment = Alignment.CenterVertically
         ) {
 
-            TextButton(onClick = onBack) {
-                Text(stringResource(R.string.back))
-            }
+            BackButton(onBack = onBack)
 
             Spacer(Modifier.weight(1f))
 

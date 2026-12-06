@@ -17,6 +17,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 
 import com.xier.powermesh.R
+import com.xier.powermesh.ui.components.BackButton
 import com.xier.powermesh.data.RequestEditorSettings
 import com.xier.powermesh.data.RequestTemplate
 import com.xier.powermesh.network.PowerMeshApi
@@ -179,13 +180,10 @@ fun RequestEditorScreen(
             verticalAlignment = Alignment.CenterVertically
         ) {
 
-            TextButton(
-                onClick = onBack,
+            BackButton(
+                onBack = onBack,
                 enabled = !isSending
-            ) {
-
-                Text(stringResource(R.string.back))
-            }
+            )
 
             Spacer(Modifier.weight(1f))
 

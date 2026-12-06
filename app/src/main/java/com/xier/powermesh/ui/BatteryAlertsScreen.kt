@@ -13,6 +13,8 @@ import androidx.compose.ui.unit.dp
 import com.xier.powermesh.R
 import com.xier.powermesh.data.BatteryAlertSettings
 
+import com.xier.powermesh.ui.components.BackButton
+
 @Composable
 fun BatteryAlertsScreen(
     serverUrl: String,
@@ -37,15 +39,15 @@ fun BatteryAlertsScreen(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
+            BackButton(onBack = onBack)
 
-            TextButton(onClick = onBack) {
-                Text(stringResource(R.string.back_to_settings))
-            }
-
-            Spacer(Modifier.weight(1f))
+            Text(
+                text = stringResource(R.string.battery_alerts),
+                style = MaterialTheme.typography.headlineMedium,
+                modifier = Modifier.weight(1f)
+            )
 
             TextButton(onClick = onAdd) {
-
                 Text(
                     text = "+",
                     style = MaterialTheme.typography.headlineMedium

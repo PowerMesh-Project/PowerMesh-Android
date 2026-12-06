@@ -22,6 +22,8 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 
+import com.xier.powermesh.ui.components.BackButton
+
 private const val PROJECT_URL =
     "https://github.com/PowerMesh-Project/PowerMesh-Android"
 
@@ -48,11 +50,10 @@ fun AboutScreen(
     ) {
 
         Row(
+            modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            TextButton(onClick = onBack) {
-                Text("‹")
-            }
+            BackButton(onBack = onBack)
 
             Text(
                 text = stringResource(R.string.about_app),
