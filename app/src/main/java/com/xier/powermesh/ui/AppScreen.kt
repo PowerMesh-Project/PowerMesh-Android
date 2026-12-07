@@ -18,5 +18,6 @@ enum class AppScreen {
 
     BATTERY_ALERT_EDITOR,
 
-    ABOUT
+    ABOUT,
+    CONNECTION_LOGS
 }

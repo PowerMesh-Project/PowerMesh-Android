@@ -26,6 +26,13 @@ object PowerMeshApi {
         telemetry: TelemetryRequest,
         inspect: Boolean = false
     ): Boolean = withContext(Dispatchers.IO) {
+        val logEndpoint = runCatching { URL(ApiConfig.TELEMETRY_ENDPOINT).path }.getOrDefault("/api/telemetry")
+        val logStart = ConnectionLogger.start()
+        var logCode: Int? = null
+        var logError: Throwable? = null
+        var logWarning: String? = null
+        try {
+
 
         val originalJson = telemetry.toJson()
 
@@ -59,6 +66,7 @@ object PowerMeshApi {
 
             val code = conn.responseCode
             statusCode = code
+            logCode = code
             val success = code in 200..299
 
             if (inspect) {
@@ -73,6 +81,7 @@ object PowerMeshApi {
                         it.readText()
                     }
                 } catch (e: IOException) {
+            logError = e
                     null
                 }
 
@@ -95,6 +104,7 @@ object PowerMeshApi {
             success
 
         } catch (e: IOException) {
+            logError = e
 
             if (inspect) {
                 RequestInspector.record(
@@ -113,10 +123,27 @@ object PowerMeshApi {
         } finally {
             connection?.disconnect()
         }
+    
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            logWarning = "Cancelled"
+            throw e
+        } catch (e: Exception) {
+            logError = e
+            throw e
+        } finally {
+            ConnectionLogger.record("Telemetry upload", "POST", logEndpoint, logStart, logCode, logError, logWarning)
+        }
     }
 
     suspend fun getDevices(): List<RemoteDevice> =
         withContext(Dispatchers.IO) {
+        val logEndpoint = runCatching { URL(ApiConfig.DEVICES_ENDPOINT).path }.getOrDefault("/api/devices")
+        val logStart = ConnectionLogger.start()
+        var logCode: Int? = null
+        var logError: Throwable? = null
+        var logWarning: String? = null
+        try {
+
 
             val connection =
                 URL(ApiConfig.DEVICES_ENDPOINT)
@@ -128,7 +155,8 @@ object PowerMeshApi {
                 connection.connectTimeout = 5000
                 connection.readTimeout = 5000
 
-                if (connection.responseCode !in 200..299) {
+                logCode = connection.responseCode
+            if (connection.responseCode !in 200..299) {
 
                     throw IOException(
                         "HTTP ${connection.responseCode}"
@@ -199,10 +227,27 @@ object PowerMeshApi {
 
                 connection.disconnect()
             }
+        
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            logWarning = "Cancelled"
+            throw e
+        } catch (e: Exception) {
+            logError = e
+            throw e
+        } finally {
+            ConnectionLogger.record("Fetch devices", "GET", logEndpoint, logStart, logCode, logError, logWarning)
         }
+    }
 
     suspend fun checkHealth(): Boolean =
         withContext(Dispatchers.IO) {
+        val logEndpoint = runCatching { URL(ApiConfig.HEALTH_ENDPOINT).path }.getOrDefault("/api/health")
+        val logStart = ConnectionLogger.start()
+        var logCode: Int? = null
+        var logError: Throwable? = null
+        var logWarning: String? = null
+        try {
+
 
             val url = URL(ApiConfig.HEALTH_ENDPOINT)
 
@@ -229,6 +274,7 @@ object PowerMeshApi {
                 connection.readTimeout = 5000
 
                 val responseCode = connection.responseCode
+            logCode = responseCode
 
                 Log.d(
                     "PowerMeshAPI",
@@ -251,9 +297,10 @@ object PowerMeshApi {
 
                 val json = JSONObject(response)
 
-                json.optString("status") == "online"
+                (json.optString("status") == "online").also { if (!it) logWarning = "Server status is not online" }
 
             } catch (e: IOException) {
+            logError = e
 
                 Log.e(
                     "PowerMeshAPI",
@@ -264,6 +311,7 @@ object PowerMeshApi {
                 false
 
             } catch (e: JSONException) {
+            logError = e
 
                 Log.e(
                     "PowerMeshAPI",
@@ -277,7 +325,17 @@ object PowerMeshApi {
 
                 connection.disconnect()
             }
+        
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            logWarning = "Cancelled"
+            throw e
+        } catch (e: Exception) {
+            logError = e
+            throw e
+        } finally {
+            ConnectionLogger.record("Health check", "GET", logEndpoint, logStart, logCode, logError, logWarning)
         }
+    }
 
     private val httpClient = OkHttpClient.Builder()
         .connectTimeout(5, TimeUnit.SECONDS)
@@ -288,6 +346,13 @@ object PowerMeshApi {
         deviceId: String,
         displayName: String?
     ): Boolean = withContext(Dispatchers.IO) {
+        val logEndpoint = runCatching { URL(ApiConfig.DEVICES_ENDPOINT).path }.getOrDefault("/api/devices/{deviceId}") + "/{deviceId}"
+        val logStart = ConnectionLogger.start()
+        var logCode: Int? = null
+        var logError: Throwable? = null
+        var logWarning: String? = null
+        try {
+
 
         val json = JSONObject().apply {
             put(
@@ -311,6 +376,7 @@ object PowerMeshApi {
             httpClient.newCall(request)
                 .execute()
                 .use { response ->
+                    logCode = response.code
 
                     Log.d(
                         "PowerMeshAPI",
@@ -321,6 +387,7 @@ object PowerMeshApi {
                 }
 
         } catch (e: IOException) {
+            logError = e
 
             Log.e(
                 "PowerMeshAPI",
@@ -330,11 +397,28 @@ object PowerMeshApi {
 
             false
         }
+    
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            logWarning = "Cancelled"
+            throw e
+        } catch (e: Exception) {
+            logError = e
+            throw e
+        } finally {
+            ConnectionLogger.record("Rename device", "PATCH", logEndpoint, logStart, logCode, logError, logWarning)
+        }
     }
 
     suspend fun sendCustomRequest(
         json: String
     ): RequestSnapshot = withContext(Dispatchers.IO) {
+        val logEndpoint = runCatching { URL(ApiConfig.TELEMETRY_ENDPOINT).path }.getOrDefault("/api/telemetry")
+        val logStart = ConnectionLogger.start()
+        var logCode: Int? = null
+        var logError: Throwable? = null
+        var logWarning: String? = null
+        try {
+
 
         val timestamp = System.currentTimeMillis()
         var statusCode: Int? = null
@@ -363,6 +447,7 @@ object PowerMeshApi {
 
             val code = conn.responseCode
             statusCode = code
+            logCode = code
 
             val stream = if (code in 200..299) {
                 conn.inputStream
@@ -382,6 +467,7 @@ object PowerMeshApi {
             )
 
         } catch (e: IOException) {
+            logError = e
 
             RequestSnapshot(
                 outgoingRequest = json,
@@ -392,6 +478,16 @@ object PowerMeshApi {
 
         } finally {
             connection?.disconnect()
+        }
+    
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            logWarning = "Cancelled"
+            throw e
+        } catch (e: Exception) {
+            logError = e
+            throw e
+        } finally {
+            ConnectionLogger.record("Manual request", "POST", logEndpoint, logStart, logCode, logError, logWarning)
         }
     }
 

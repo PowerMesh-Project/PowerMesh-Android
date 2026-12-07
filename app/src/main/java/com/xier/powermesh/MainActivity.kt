@@ -39,6 +39,7 @@ import com.xier.powermesh.ui.BackgroundMonitoringScreen
 import com.xier.powermesh.data.MonitoringSettings
 import com.xier.powermesh.data.DeviceStatusSettings
 import com.xier.powermesh.ui.AboutScreen
+import com.xier.powermesh.ui.ConnectionLogsScreen
 
 class MainActivity : AppCompatActivity() {
 
@@ -99,6 +100,7 @@ class MainActivity : AppCompatActivity() {
                             currentScreen == AppScreen.BACKGROUND_MONITORING ||
                             currentScreen == AppScreen.DEVELOPER_TOOLS ||
                             currentScreen == AppScreen.REQUEST_EDITOR ||
+                            currentScreen == AppScreen.CONNECTION_LOGS ||
                             currentScreen == AppScreen.BATTERY_ALERTS ||
                             currentScreen == AppScreen.BATTERY_ALERT_EDITOR ||
                             currentScreen == AppScreen.ABOUT,
@@ -116,6 +118,10 @@ class MainActivity : AppCompatActivity() {
 
                         AppScreen.DEVELOPER_TOOLS -> {
                             currentScreen = AppScreen.SETTINGS
+                        }
+
+                        AppScreen.CONNECTION_LOGS -> {
+                            currentScreen = AppScreen.DEVELOPER_TOOLS
                         }
 
                         AppScreen.REQUEST_EDITOR -> {
@@ -173,8 +179,10 @@ class MainActivity : AppCompatActivity() {
                                             currentScreen == AppScreen.BACKGROUND_MONITORING ||
                             currentScreen == AppScreen.DEVELOPER_TOOLS ||
                             currentScreen == AppScreen.REQUEST_EDITOR ||
+                            currentScreen == AppScreen.CONNECTION_LOGS ||
                             currentScreen == AppScreen.BATTERY_ALERTS ||
-                            currentScreen == AppScreen.BATTERY_ALERT_EDITOR,
+                            currentScreen == AppScreen.BATTERY_ALERT_EDITOR ||
+                                            currentScreen == AppScreen.ABOUT,
 
                                 onClick = {
                                     currentScreen = AppScreen.SETTINGS
@@ -353,8 +361,17 @@ class MainActivity : AppCompatActivity() {
                                     },
                                     onOpenRequestEditor = {
                                         currentScreen = AppScreen.REQUEST_EDITOR
+                                    },
+                                    onOpenConnectionLogs = {
+                                        currentScreen = AppScreen.CONNECTION_LOGS
                                     }
                                 )
+                            }
+
+                            AppScreen.CONNECTION_LOGS -> {
+                                ConnectionLogsScreen(onBack = {
+                                    currentScreen = AppScreen.DEVELOPER_TOOLS
+                                })
                             }
 
                             AppScreen.REQUEST_EDITOR -> {

@@ -15,7 +15,8 @@ import com.xier.powermesh.ui.components.BackButton
 @Composable
 fun DeveloperToolsScreen(
     onBack: () -> Unit,
-    onOpenRequestEditor: () -> Unit
+    onOpenRequestEditor: () -> Unit,
+    onOpenConnectionLogs: () -> Unit
 ) {
 
     Column(
@@ -36,11 +37,6 @@ fun DeveloperToolsScreen(
                 style = MaterialTheme.typography.headlineMedium
             )
         }
-
-        Text(
-            stringResource(R.string.developer_tools),
-            style = MaterialTheme.typography.headlineLarge
-        )
 
         Card(
             onClick = onOpenRequestEditor,
@@ -70,6 +66,12 @@ fun DeveloperToolsScreen(
                     color = MaterialTheme.colorScheme.primary,
                     style = MaterialTheme.typography.bodySmall
                 )
+            }
+        }
+        Card(onClick = onOpenConnectionLogs, modifier = Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(16.dp)) {
+                Text("Connection Logs", style = MaterialTheme.typography.titleMedium)
+                Text("View server requests and connection errors")
             }
         }
     }
