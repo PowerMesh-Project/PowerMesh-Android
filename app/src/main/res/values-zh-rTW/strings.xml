@@ -160,7 +160,7 @@
     <string name="battery_alert_notification_message">通知內容（選填）</string>
     <string name="battery_alert_notification_hint">留空將使用預設通知文字。</string>
     <string name="battery_alert_available_variables">可用變數</string>
-    <string name="battery_alert_variable_description">{device} — 裝置名稱\n{battery} — 目前電量\n{threshold} — 電量門檻\n{condition} — 觸發條件\n{time} — 觸發時間\n{os} — 裝置平台</string>
+    <string name="battery_alert_variable_description">{device} — 裝置名稱\n{battery} — 目前電量\n{threshold} — 電量門檻\n{condition} — 觸發條件\n{time} — 觸發時間\n{os} — 裝置 平台</string>
     <string name="battery_alert_channel_name">電量預警</string>
     <string name="battery_alert_channel_description">符合電量預警規則時發送的通知。</string>
     <string name="battery_alert_default_title">{device} 電量預警</string>
@@ -174,5 +174,22 @@
     <string name="about_github">GitHub 專案</string>
     <string name="about_github_description">查看專案與原始碼</string>
     <string name="about_link_failed">無法開啟專案頁面</string>
+    <string name="about_back">返回</string>
 
+    <!-- Connection Logs -->
+    <string name="connection_logs_title">連線紀錄</string>
+    <string name="connection_logs_description">查看伺服器請求與連線錯誤</string>
+    <string name="connection_logs_copy">複製</string>
+    <string name="connection_logs_clear">清除</string>
+    <string name="connection_logs_all">全部</string>
+    <string name="connection_logs_info">資訊</string>
+    <string name="connection_logs_warn">警告</string>
+    <string name="connection_logs_error">錯誤</string>
+    <string name="connection_logs_count">%1$d / %2$d 筆紀錄</string>
+    <string name="connection_logs_empty">尚無連線紀錄</string>
+    <string name="connection_logs_health">伺服器健康檢查</string>
+    <string name="connection_logs_fetch">取得裝置資料</string>
+    <string name="connection_logs_upload">電量資料上傳</string>
+    <string name="connection_logs_manual">手動請求</string>
+    <string name="connection_logs_rename">重新命名裝置</string>
 </resources>

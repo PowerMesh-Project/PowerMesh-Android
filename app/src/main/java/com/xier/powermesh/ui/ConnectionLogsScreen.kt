@@ -15,6 +15,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import com.xier.powermesh.R
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 
@@ -59,7 +61,7 @@ fun ConnectionLogsScreen(
             BackButton(onBack = onBack)
 
             Text(
-                text = "Connection Logs",
+                text = stringResource(R.string.connection_logs_title),
                 style = MaterialTheme.typography.headlineSmall,
                 modifier = Modifier.weight(1f)
             )
@@ -91,7 +93,7 @@ fun ConnectionLogsScreen(
                     )
                 }
             ) {
-                Text("Copy")
+                Text(stringResource(R.string.connection_logs_copy))
             }
 
             TextButton(
@@ -100,7 +102,7 @@ fun ConnectionLogsScreen(
                     ConnectionLogger.clear()
                 }
             ) {
-                Text("Clear")
+                Text(stringResource(R.string.connection_logs_clear))
             }
         }
 
@@ -122,14 +124,14 @@ fun ConnectionLogsScreen(
                         filter = item
                     },
                     label = {
-                        Text(item)
+                        Text(connectionLevelLabel(item))
                     }
                 )
             }
         }
 
         Text(
-            text = "${filteredLogs.size} / ${logs.size} logs",
+            text = stringResource(R.string.connection_logs_count, filteredLogs.size, logs.size),
             style = MaterialTheme.typography.bodySmall
         )
 
@@ -143,7 +145,7 @@ fun ConnectionLogsScreen(
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = "No connection logs",
+                    text = stringResource(R.string.connection_logs_empty),
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
@@ -204,14 +206,14 @@ private fun ConnectionLogCard(
                 )
 
                 Text(
-                    text = log.level.name,
+                    text = connectionLevelLabel(log.level.name),
                     color = levelColor,
                     style = MaterialTheme.typography.labelMedium
                 )
             }
 
             Text(
-                text = log.operation,
+                text = connectionOperationLabel(log.operation),
                 style = MaterialTheme.typography.titleMedium
             )
 
@@ -267,4 +269,23 @@ private fun formatConnectionLog(
             append("${it} ms")
         }
     }
+}
+
+@Composable
+private fun connectionLevelLabel(level: String): String = when (level) {
+    "ALL" -> stringResource(R.string.connection_logs_all)
+    "INFO" -> stringResource(R.string.connection_logs_info)
+    "WARN" -> stringResource(R.string.connection_logs_warn)
+    "ERROR" -> stringResource(R.string.connection_logs_error)
+    else -> level
+}
+
+@Composable
+private fun connectionOperationLabel(operation: String): String = when (operation) {
+    "Health check" -> stringResource(R.string.connection_logs_health)
+    "Fetch devices" -> stringResource(R.string.connection_logs_fetch)
+    "Telemetry upload" -> stringResource(R.string.connection_logs_upload)
+    "Manual request" -> stringResource(R.string.connection_logs_manual)
+    "Rename device" -> stringResource(R.string.connection_logs_rename)
+    else -> operation
 }

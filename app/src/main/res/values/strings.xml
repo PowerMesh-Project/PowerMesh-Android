@@ -176,4 +176,21 @@
     <string name="about_github">GitHub Project</string>
     <string name="about_github_description">View the project and source code</string>
     <string name="about_link_failed">Unable to open the project page</string>
+    <string name="about_back">Back</string>
+    <!-- Connection Logs -->
+    <string name="connection_logs_title">Connection Logs</string>
+    <string name="connection_logs_description">View server requests and connection errors</string>
+    <string name="connection_logs_copy">Copy</string>
+    <string name="connection_logs_clear">Clear</string>
+    <string name="connection_logs_all">ALL</string>
+    <string name="connection_logs_info">INFO</string>
+    <string name="connection_logs_warn">WARN</string>
+    <string name="connection_logs_error">ERROR</string>
+    <string name="connection_logs_count">%1$d / %2$d logs</string>
+    <string name="connection_logs_empty">No connection logs</string>
+    <string name="connection_logs_health">Health check</string>
+    <string name="connection_logs_fetch">Fetch devices</string>
+    <string name="connection_logs_upload">Telemetry upload</string>
+    <string name="connection_logs_manual">Manual request</string>
+    <string name="connection_logs_rename">Rename device</string>
 </resources>

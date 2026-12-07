@@ -70,8 +70,8 @@ fun DeveloperToolsScreen(
         }
         Card(onClick = onOpenConnectionLogs, modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp)) {
-                Text("Connection Logs", style = MaterialTheme.typography.titleMedium)
-                Text("View server requests and connection errors")
+                Text(stringResource(R.string.connection_logs_title), style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.connection_logs_description))
             }
         }
     }
