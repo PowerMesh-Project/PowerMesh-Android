@@ -280,6 +280,9 @@ class MainActivity : AppCompatActivity() {
                                     lastSync = lastSync,
                                     isSyncing = isSyncing,
                                     isMonitoring = isMonitoring,
+                                    onBatteryAlertsChanged = { enabled ->
+                                        setBatteryAlerts(enabled)
+                                    },
 
                                     onMonitoringChanged = { enabled ->
 
@@ -489,5 +492,79 @@ class MainActivity : AppCompatActivity() {
 
             startBatteryMonitoring()
         }
+    }
+    private val batteryAlertPermissionLauncher =
+        registerForActivityResult(
+            ActivityResultContracts.RequestPermission()
+        ) { granted ->
+
+            if (granted) {
+                setBatteryAlerts(true)
+            } else {
+                BatteryAlertSettings.setEnabled(this, false)
+
+                Toast.makeText(
+                    this,
+                    getString(R.string.message_notification_permission),
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+        }
+
+    private fun setBatteryAlerts(enabled: Boolean) {
+
+        if (!enabled) {
+            BatteryAlertSettings.setEnabled(this, false)
+            return
+        }
+
+        if (
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            checkSelfPermission(
+                Manifest.permission.POST_NOTIFICATIONS
+            ) != PackageManager.PERMISSION_GRANTED
+        ) {
+            batteryAlertPermissionLauncher.launch(
+                Manifest.permission.POST_NOTIFICATIONS
+            )
+            return
+        }
+
+        com.xier.powermesh.service.BatteryAlertNotifier.createChannel(this)
+
+        val manager = getSystemService(
+            android.app.NotificationManager::class.java
+        )
+
+        val channel = manager.getNotificationChannel(
+            com.xier.powermesh.service.BatteryAlertNotifier.CHANNEL_ID
+        )
+
+        if (
+            !manager.areNotificationsEnabled() ||
+            channel?.importance ==
+            android.app.NotificationManager.IMPORTANCE_NONE
+        ) {
+            BatteryAlertSettings.setEnabled(this, false)
+
+            Toast.makeText(
+                this,
+                getString(R.string.message_notification_permission),
+                Toast.LENGTH_SHORT
+            ).show()
+
+            startActivity(
+                Intent(
+                    android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS
+                ).putExtra(
+                    android.provider.Settings.EXTRA_APP_PACKAGE,
+                    packageName
+                )
+            )
+
+            return
+        }
+
+        BatteryAlertSettings.setEnabled(this, true)
     }
 }

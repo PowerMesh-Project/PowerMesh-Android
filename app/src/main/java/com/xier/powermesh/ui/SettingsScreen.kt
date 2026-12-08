@@ -45,7 +45,8 @@ fun SettingsScreen(
     onOpenMonitoringSettings: () -> Unit,
     onOpenDeveloperTools: () -> Unit,
     onOpenBatteryAlerts: () -> Unit,
-    onOpenAbout: () -> Unit
+    onOpenAbout: () -> Unit,
+    onBatteryAlertsChanged: (Boolean) -> Unit
 ) {
 
     var url by rememberSaveable(serverUrl) {
@@ -312,7 +313,8 @@ fun SettingsScreen(
         }
         BatteryAlertsCard(
             serverUrl = serverUrl,
-            onOpen = onOpenBatteryAlerts
+            onOpen = onOpenBatteryAlerts,
+            onEnabledChanged = onBatteryAlertsChanged
         )
 
         LanguageCard()
