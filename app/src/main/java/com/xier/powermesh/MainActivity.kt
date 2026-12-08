@@ -417,16 +417,9 @@ class MainActivity : AppCompatActivity() {
         ) { granted ->
 
             if (granted) {
-
                 startBatteryMonitoring()
-
             } else {
-
-                Toast.makeText(
-                    this,
-                    getString(R.string.message_notification_permission),
-                    Toast.LENGTH_SHORT
-                ).show()
+                notificationPermissionDenied()
             }
         }
 
@@ -505,13 +498,8 @@ class MainActivity : AppCompatActivity() {
             if (granted) {
                 setBatteryAlerts(true)
             } else {
-                BatteryAlertSettings.setEnabled(this, false)
-
-                Toast.makeText(
-                    this,
-                    getString(R.string.message_notification_permission),
-                    Toast.LENGTH_SHORT
-                ).show()
+                setBatteryAlerts(false)
+                notificationPermissionDenied()
             }
         }
 
@@ -584,6 +572,66 @@ class MainActivity : AppCompatActivity() {
                 device = device,
                 serverUrl = serverUrl
             )
+        }
+    }
+    private fun openNotificationSettings() {
+        startActivity(
+            Intent(
+                android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS
+            ).putExtra(
+                android.provider.Settings.EXTRA_APP_PACKAGE,
+                packageName
+            )
+        )
+    }
+
+    private fun notificationPermissionDenied() {
+        Toast.makeText(
+            this,
+            getString(R.string.message_notification_permission),
+            Toast.LENGTH_SHORT
+        ).show()
+
+        if (
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            checkSelfPermission(
+                Manifest.permission.POST_NOTIFICATIONS
+            ) != PackageManager.PERMISSION_GRANTED &&
+            !shouldShowRequestPermissionRationale(
+                Manifest.permission.POST_NOTIFICATIONS
+            )
+        ) {
+            openNotificationSettings()
+        }
+    }
+    override fun onResume() {
+        super.onResume()
+
+        if (!BatteryAlertSettings.enabled.value) {
+            return
+        }
+
+        val manager = getSystemService(
+            android.app.NotificationManager::class.java
+        )
+
+        val channel = manager.getNotificationChannel(
+            com.xier.powermesh.service.BatteryAlertNotifier.CHANNEL_ID
+        )
+
+        val permissionDenied =
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                    checkSelfPermission(
+                        Manifest.permission.POST_NOTIFICATIONS
+                    ) != PackageManager.PERMISSION_GRANTED
+
+        if (
+            permissionDenied ||
+            !manager.areNotificationsEnabled() ||
+            channel?.importance ==
+            android.app.NotificationManager.IMPORTANCE_NONE
+        ) {
+            setBatteryAlerts(false)
         }
     }
 }
