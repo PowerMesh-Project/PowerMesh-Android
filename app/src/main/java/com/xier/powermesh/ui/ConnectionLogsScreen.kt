@@ -7,6 +7,7 @@ import android.content.Context
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -19,6 +20,7 @@ import androidx.compose.ui.res.stringResource
 import com.xier.powermesh.R
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 
 import com.xier.powermesh.network.ConnectionLog
 import com.xier.powermesh.network.ConnectionLogger
@@ -43,6 +45,14 @@ fun ConnectionLogsScreen(
 
     val filteredLogs = logs.filter {
         filter == "ALL" || it.level.name == filter
+    }.asReversed()
+
+    val listState = rememberLazyListState()
+
+    LaunchedEffect(filter, filteredLogs.lastOrNull()?.id) {
+        if (filteredLogs.isNotEmpty()) {
+            listState.scrollToItem(filteredLogs.lastIndex)
+        }
     }
 
     Column(
@@ -81,7 +91,7 @@ fun ConnectionLogsScreen(
                             Context.CLIPBOARD_SERVICE
                         ) as ClipboardManager
 
-                    val content = filteredLogs.joinToString("\n\n") {
+                    val content = filteredLogs.joinToString("\n") {
                         formatConnectionLog(it)
                     }
 
@@ -153,8 +163,9 @@ fun ConnectionLogsScreen(
         } else {
 
             LazyColumn(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+                modifier = Modifier.weight(1f).fillMaxWidth(),
+                state = listState,
+                verticalArrangement = Arrangement.spacedBy(2.dp)
             ) {
 
                 items(
@@ -162,7 +173,7 @@ fun ConnectionLogsScreen(
                     key = { it.id }
                 ) { log ->
 
-                    ConnectionLogCard(log)
+                    ConnectionLogLine(log)
                 }
             }
         }
@@ -170,75 +181,22 @@ fun ConnectionLogsScreen(
 }
 
 @Composable
-private fun ConnectionLogCard(
-    log: ConnectionLog
-) {
-
+private fun ConnectionLogLine(log: ConnectionLog) {
     val levelColor = when (log.level) {
-        ConnectionLogLevel.INFO ->
-            Color(0xFF4CAF50)
-
-        ConnectionLogLevel.WARN ->
-            Color(0xFFFF9800)
-
-        ConnectionLogLevel.ERROR ->
-            MaterialTheme.colorScheme.error
+        ConnectionLogLevel.INFO -> MaterialTheme.colorScheme.onSurface
+        ConnectionLogLevel.WARN -> Color(0xFFB45309)
+        ConnectionLogLevel.ERROR -> MaterialTheme.colorScheme.error
     }
 
-    Card(
-        modifier = Modifier.fillMaxWidth()
-    ) {
-
-        Column(
-            modifier = Modifier.padding(12.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp)
-        ) {
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-
-                Text(
-                    text = formatLogTime(log.timestamp),
-                    modifier = Modifier.weight(1f),
-                    style = MaterialTheme.typography.bodySmall
-                )
-
-                Text(
-                    text = connectionLevelLabel(log.level.name),
-                    color = levelColor,
-                    style = MaterialTheme.typography.labelMedium
-                )
-            }
-
-            Text(
-                text = connectionOperationLabel(log.operation),
-                style = MaterialTheme.typography.titleMedium
-            )
-
-            SelectionContainer {
-
-                Text(
-                    text = "${log.method} ${log.endpoint}",
-                    fontFamily = FontFamily.Monospace,
-                    style = MaterialTheme.typography.bodySmall
-                )
-            }
-
-            Text(
-                text = log.message,
-                color = levelColor
-            )
-
-            log.durationMs?.let { duration ->
-
-                Text(
-                    text = "${duration} ms",
-                    style = MaterialTheme.typography.bodySmall
-                )
-            }
-        }
+    SelectionContainer {
+        Text(
+            text = formatConnectionLog(log),
+            modifier = Modifier.fillMaxWidth(),
+            color = levelColor,
+            fontFamily = FontFamily.Monospace,
+            fontSize = 11.sp,
+            lineHeight = 15.sp
+        )
     }
 }
 
@@ -257,17 +215,11 @@ private fun formatConnectionLog(
 ): String {
 
     return buildString {
-
         append(formatLogTime(log.timestamp))
-        append(" [${log.level.name}] ")
-        appendLine(log.operation)
-
-        appendLine("${log.method} ${log.endpoint}")
-        appendLine(log.message)
-
-        log.durationMs?.let {
-            append("${it} ms")
-        }
+        append(" [${log.level.name}] ${log.method} ${log.endpoint}")
+        append(" | ${log.message}")
+        log.durationMs?.let { append(" | ${it}ms") }
+        append(" | ${log.operation}")
     }
 }
 
@@ -280,12 +232,3 @@ private fun connectionLevelLabel(level: String): String = when (level) {
     else -> level
 }
 
-@Composable
-private fun connectionOperationLabel(operation: String): String = when (operation) {
-    "Health check" -> stringResource(R.string.connection_logs_health)
-    "Fetch devices" -> stringResource(R.string.connection_logs_fetch)
-    "Telemetry upload" -> stringResource(R.string.connection_logs_upload)
-    "Manual request" -> stringResource(R.string.connection_logs_manual)
-    "Rename device" -> stringResource(R.string.connection_logs_rename)
-    else -> operation
-}
