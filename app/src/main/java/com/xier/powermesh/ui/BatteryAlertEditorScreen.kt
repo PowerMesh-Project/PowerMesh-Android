@@ -25,6 +25,8 @@ import com.xier.powermesh.data.DeviceInfo
 
 import com.xier.powermesh.ui.components.BackButton
 
+import com.xier.powermesh.data.BatteryAlertMonitor
+
 @Composable
 fun BatteryAlertEditorScreen(
     devices: List<DeviceInfo>,
@@ -508,6 +510,12 @@ fun BatteryAlertEditorScreen(
                         rule
                     )
                 ) {
+                    BatteryAlertMonitor.process(
+                        context = context.applicationContext,
+                        device = device,
+                        serverUrl = serverUrl
+                    )
+
                     onBack()
                 }
             }

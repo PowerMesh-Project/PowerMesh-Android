@@ -43,6 +43,8 @@ import com.xier.powermesh.ui.ConnectionLogsScreen
 
 import com.xier.powermesh.data.BatteryAlertEngine
 
+import com.xier.powermesh.data.BatteryAlertMonitor
+
 class MainActivity : AppCompatActivity() {
 
     private val viewModel: BatteryViewModel by viewModels()
@@ -572,5 +574,16 @@ class MainActivity : AppCompatActivity() {
         }
 
         BatteryAlertSettings.setEnabled(this, true)
+
+        val serverUrl = viewModel.serverUrl.value
+
+        viewModel.devices.value.forEach { device ->
+
+            BatteryAlertMonitor.process(
+                context = applicationContext,
+                device = device,
+                serverUrl = serverUrl
+            )
+        }
     }
 }
