@@ -205,7 +205,7 @@ private fun formatLogTime(
 ): String {
 
     return SimpleDateFormat(
-        "HH:mm:ss.SSS",
+        "HH:mm:ss",
         Locale.getDefault()
     ).format(Date(timestamp))
 }
