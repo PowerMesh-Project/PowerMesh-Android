@@ -126,7 +126,6 @@ class BatteryMonitorService : Service() {
         try {
 
             val battery = repository.getLocalBattery()
-
             val serverUrl = repository.getServerUrl()
 
             // Local battery alerts
@@ -145,12 +144,34 @@ class BatteryMonitorService : Service() {
                 serverUrl = serverUrl
             )
 
-            // Upload battery telemetry
+            // Upload battery telemetry independently
 
-            val success =
+            val success = try {
+
                 repository.uploadLocalBattery()
 
+            } catch (e: CancellationException) {
+
+                throw e
+
+            } catch (e: Exception) {
+
+                currentCoroutineContext().ensureActive()
+
+                Log.e(TAG, "Telemetry upload failed", e)
+
+                false
+            }
+
             currentCoroutineContext().ensureActive()
+
+            // Remote alerts must not depend on upload success
+
+            checkRemoteAlerts()
+
+            currentCoroutineContext().ensureActive()
+
+            // Update foreground notification
 
             val message = if (success) {
 
@@ -168,10 +189,6 @@ class BatteryMonitorService : Service() {
             }
 
             updateNotification(message)
-
-            // Remote battery alerts
-
-            checkRemoteAlerts()
 
             Log.d(
                 TAG,
