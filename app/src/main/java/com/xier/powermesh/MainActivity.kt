@@ -41,6 +41,8 @@ import com.xier.powermesh.data.DeviceStatusSettings
 import com.xier.powermesh.ui.AboutScreen
 import com.xier.powermesh.ui.ConnectionLogsScreen
 
+import com.xier.powermesh.data.BatteryAlertEngine
+
 class MainActivity : AppCompatActivity() {
 
     private val viewModel: BatteryViewModel by viewModels()
@@ -514,7 +516,11 @@ class MainActivity : AppCompatActivity() {
     private fun setBatteryAlerts(enabled: Boolean) {
 
         if (!enabled) {
+
             BatteryAlertSettings.setEnabled(this, false)
+
+            BatteryAlertEngine.resetAllStates(this)
+
             return
         }
 

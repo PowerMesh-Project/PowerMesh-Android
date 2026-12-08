@@ -51,7 +51,7 @@ object BatteryAlertEngine {
 
         if (!BatteryAlertSettings.enabled.value) {
 
-            prefs.edit().clear().apply()
+            resetAllStates(context)
 
             return
         }
@@ -122,5 +122,18 @@ object BatteryAlertEngine {
             rule.condition.name,
             rule.threshold.toString()
         ).joinToString("|")
+    }
+
+    @Synchronized
+    fun resetAllStates(context: Context) {
+
+        context.applicationContext
+            .getSharedPreferences(
+                PREFS_NAME,
+                Context.MODE_PRIVATE
+            )
+            .edit()
+            .clear()
+            .apply()
     }
 }
