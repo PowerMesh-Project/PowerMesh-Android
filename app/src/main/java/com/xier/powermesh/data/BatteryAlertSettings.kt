@@ -107,6 +107,10 @@ object BatteryAlertSettings {
             .apply()
 
         _enabled.value = enabled
+
+        if (!enabled) {
+            BatteryAlertEngine.resetAllStates(context)
+        }
     }
 
     @Synchronized

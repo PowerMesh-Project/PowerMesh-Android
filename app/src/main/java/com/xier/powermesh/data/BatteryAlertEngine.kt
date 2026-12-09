@@ -9,7 +9,6 @@ object BatteryAlertEngine {
     private const val PREFS_NAME =
         "battery_alert_runtime"
 
-    @Synchronized
     fun process(
         context: Context,
         deviceId: String,
@@ -17,7 +16,7 @@ object BatteryAlertEngine {
         deviceType: String,
         batteryLevel: Int,
         serverUrl: String
-    ) {
+    ): Unit = synchronized(BatteryAlertSettings) {
 
         if (batteryLevel !in 0..100) {
             return
@@ -124,8 +123,7 @@ object BatteryAlertEngine {
         ).joinToString("|")
     }
 
-    @Synchronized
-    fun resetAllStates(context: Context) {
+    fun resetAllStates(context: Context): Unit = synchronized(BatteryAlertSettings) {
 
         context.applicationContext
             .getSharedPreferences(

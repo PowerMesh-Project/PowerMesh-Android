@@ -41,8 +41,6 @@ import com.xier.powermesh.data.DeviceStatusSettings
 import com.xier.powermesh.ui.AboutScreen
 import com.xier.powermesh.ui.ConnectionLogsScreen
 
-import com.xier.powermesh.data.BatteryAlertEngine
-
 import com.xier.powermesh.data.BatteryAlertMonitor
 
 class MainActivity : AppCompatActivity() {
@@ -508,8 +506,6 @@ class MainActivity : AppCompatActivity() {
         if (!enabled) {
 
             BatteryAlertSettings.setEnabled(this, false)
-
-            BatteryAlertEngine.resetAllStates(this)
 
             return
         }
