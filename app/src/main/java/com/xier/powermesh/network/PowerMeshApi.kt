@@ -81,7 +81,7 @@ object PowerMeshApi {
                         it.readText()
                     }
                 } catch (e: IOException) {
-            logError = e
+                    logError = e
                     null
                 }
 
@@ -274,7 +274,7 @@ object PowerMeshApi {
                 connection.readTimeout = 5000
 
                 val responseCode = connection.responseCode
-            logCode = responseCode
+                logCode = responseCode
 
                 Log.d(
                     "PowerMeshAPI",
@@ -300,7 +300,7 @@ object PowerMeshApi {
                 (json.optString("status") == "online").also { if (!it) logWarning = "Server status is not online" }
 
             } catch (e: IOException) {
-            logError = e
+                logError = e
 
                 Log.e(
                     "PowerMeshAPI",
@@ -311,7 +311,7 @@ object PowerMeshApi {
                 false
 
             } catch (e: JSONException) {
-            logError = e
+                logError = e
 
                 Log.e(
                     "PowerMeshAPI",

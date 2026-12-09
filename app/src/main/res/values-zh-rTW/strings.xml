@@ -192,4 +192,5 @@
     <string name="connection_logs_upload">電量資料上傳</string>
     <string name="connection_logs_manual">手動請求</string>
     <string name="connection_logs_rename">重新命名裝置</string>
+    <string name="request_reset_message">是否還原預設 JSON 範本並產生新的測試裝置 ID？此操作不會傳送任何請求。</string>
 </resources>

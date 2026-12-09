@@ -32,6 +32,7 @@ fun AboutScreen(
     onBack: () -> Unit
 ) {
     val context = LocalContext.current
+    val linkFailedMessage = stringResource(R.string.about_link_failed)
 
     val versionName = remember(context) {
         context.packageManager
@@ -108,9 +109,7 @@ fun AboutScreen(
                 } catch (e: ActivityNotFoundException) {
                     Toast.makeText(
                         context,
-                        context.getString(
-                            R.string.about_link_failed
-                        ),
+                        linkFailedMessage,
                         Toast.LENGTH_SHORT
                     ).show()
                 }
