@@ -217,3 +217,33 @@ Wear OS APK distribution is postponed for this release.
 This update records dependency and license information.
 It does not certify that all redistribution requirements
 have been satisfied.
+
+## Android v0.3.0 Release Dependency Audit
+
+The resolved Android release runtime dependency graph is recorded in:
+
+- `licenses/audit/v0.3.0-android-runtime.txt`
+
+### Google Play Services
+
+| Artifact | Version |
+|---|---|
+| play-services-wearable | 19.0.0 |
+| play-services-base | 18.5.0 |
+| play-services-basement | 18.4.0 |
+| play-services-tasks | 18.2.0 |
+
+The Maven POM metadata identifies these components as licensed
+under the Android Software Development Kit License.
+
+PowerMesh's additional linking permission is documented in
+`LICENSE-EXCEPTION.md`.
+
+This permission does not grant additional redistribution rights
+over third-party components.
+
+### Audit Limitations
+
+The dependency report records resolved dependencies but does not
+constitute a complete license compliance certification.
+
