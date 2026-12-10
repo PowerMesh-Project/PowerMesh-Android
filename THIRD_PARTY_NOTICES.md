@@ -210,7 +210,7 @@ The Google Play Services linking exception is documented in
 [LICENSE-EXCEPTION.md](LICENSE-EXCEPTION.md).
 
 The resolved dependency report is available at
-[licenses/android-v0.3.0-runtime.txt](licenses/android-v0.3.0-runtime.txt).
+[licenses/audit/v0.3.0-android-runtime.txt](licenses/audit/v0.3.0-android-runtime.txt).
 
 Wear OS APK distribution is postponed for this release.
 
