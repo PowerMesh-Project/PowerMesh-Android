@@ -44,7 +44,9 @@ fun SettingsScreen(
     onSync: () -> Unit,
     onOpenMonitoringSettings: () -> Unit,
     onOpenDeveloperTools: () -> Unit,
-    onOpenBatteryAlerts: () -> Unit
+    onOpenBatteryAlerts: () -> Unit,
+    onOpenAbout: () -> Unit,
+    onBatteryAlertsChanged: (Boolean) -> Unit
 ) {
 
     var url by rememberSaveable(serverUrl) {
@@ -311,11 +313,13 @@ fun SettingsScreen(
         }
         BatteryAlertsCard(
             serverUrl = serverUrl,
-            onOpen = onOpenBatteryAlerts
+            onOpen = onOpenBatteryAlerts,
+            onEnabledChanged = onBatteryAlertsChanged
         )
 
         LanguageCard()
 
+        // Developer Tools Card
         Card(
             onClick = onOpenDeveloperTools,
             modifier = Modifier.fillMaxWidth()
@@ -333,6 +337,31 @@ fun SettingsScreen(
                     )
                     Text(
                         stringResource(R.string.developer_tools_description),
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
+                Text("›")
+            }
+        }
+
+        // About Card
+        Card(
+            onClick = onOpenAbout,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        stringResource(R.string.about_app),
+                        style = MaterialTheme.typography.titleMedium
+                    )
+                    Text(
+                        stringResource(R.string.about_app_description),
                         style = MaterialTheme.typography.bodySmall
                     )
                 }

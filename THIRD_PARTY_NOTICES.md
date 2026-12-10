@@ -182,3 +182,67 @@ for the collected license file inventory.
 
 This inventory is preliminary and does not certify that all
 redistribution requirements have been satisfied.
+
+## Android v0.3.0 release dependency update
+
+The Android release runtime dependencies were reviewed using
+Gradle's releaseRuntimeClasspath configuration.
+
+| Dependency | Version | License |
+|---|---|---|
+| androidx.compose.material:material-icons-core | 1.7.8 | Apache-2.0 |
+| androidx.compose.material:material-icons-core-android | 1.7.8 | Apache-2.0 |
+| com.squareup.okhttp3:okhttp | 4.12.0 | Apache-2.0 |
+| com.squareup.okio:okio | 3.6.0 | Apache-2.0 |
+| com.squareup.okio:okio-jvm | 3.6.0 | Apache-2.0 |
+| org.jetbrains.kotlin:kotlin-stdlib-common | 2.2.10 | Apache-2.0 |
+| org.jetbrains.kotlin:kotlin-stdlib-jdk7 | 1.9.10 | Apache-2.0 |
+| org.jetbrains.kotlin:kotlin-stdlib-jdk8 | 1.9.10 | Apache-2.0 |
+| com.google.android.gms:play-services-wearable | 19.0.0 | Android SDK License |
+| com.google.android.gms:play-services-base | 18.5.0 | Android SDK License |
+| com.google.android.gms:play-services-basement | 18.4.0 | Android SDK License |
+| com.google.android.gms:play-services-tasks | 18.2.0 | Android SDK License |
+
+The Google Play Services license identifiers were confirmed
+against the corresponding Maven POM metadata.
+
+The Google Play Services linking exception is documented in
+[LICENSE-EXCEPTION.md](LICENSE-EXCEPTION.md).
+
+The resolved dependency report is available at
+[licenses/android-v0.3.0-runtime.txt](licenses/android-v0.3.0-runtime.txt).
+
+Wear OS APK distribution is postponed for this release.
+
+This update records dependency and license information.
+It does not certify that all redistribution requirements
+have been satisfied.
+
+## Android v0.3.0 Release Dependency Audit
+
+The resolved Android release runtime dependency graph is recorded in:
+
+- `licenses/audit/v0.3.0-android-runtime.txt`
+
+### Google Play Services
+
+| Artifact | Version |
+|---|---|
+| play-services-wearable | 19.0.0 |
+| play-services-base | 18.5.0 |
+| play-services-basement | 18.4.0 |
+| play-services-tasks | 18.2.0 |
+
+The Maven POM metadata identifies these components as licensed
+under the Android Software Development Kit License.
+
+PowerMesh's additional linking permission is documented in
+`LICENSE-EXCEPTION.md`.
+
+This permission does not grant additional redistribution rights
+over third-party components.
+
+### Audit Limitations
+
+The dependency report records resolved dependencies but does not
+constitute a complete license compliance certification.

@@ -16,10 +16,9 @@ import com.xier.powermesh.data.BatteryAlertSettings
 @Composable
 fun BatteryAlertsCard(
     serverUrl: String,
-    onOpen: () -> Unit
+    onOpen: () -> Unit,
+    onEnabledChanged: (Boolean) -> Unit
 ) {
-
-    val context = LocalContext.current
 
     val enabled by BatteryAlertSettings.enabled.collectAsState()
 
@@ -69,9 +68,7 @@ fun BatteryAlertsCard(
 
             Switch(
                 checked = enabled,
-                onCheckedChange = {
-                    BatteryAlertSettings.setEnabled(context, it)
-                }
+                onCheckedChange = onEnabledChanged
             )
 
             TextButton(

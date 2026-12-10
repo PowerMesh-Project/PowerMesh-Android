@@ -2,19 +2,22 @@ package com.xier.powermesh.ui
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+
 import com.xier.powermesh.R
-import com.xier.powermesh.data.RequestEditorSettings
+
+import androidx.compose.ui.Alignment
+import com.xier.powermesh.ui.components.BackButton
 
 @Composable
 fun DeveloperToolsScreen(
     onBack: () -> Unit,
-    onOpenRequestEditor: () -> Unit
+    onOpenRequestEditor: () -> Unit,
+    onOpenConnectionLogs: () -> Unit
 ) {
-    val config by RequestEditorSettings.config.collectAsState()
 
     Column(
         modifier = Modifier
@@ -22,44 +25,53 @@ fun DeveloperToolsScreen(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        TextButton(onClick = onBack) {
-            Text(stringResource(R.string.back_to_settings))
-        }
 
-        Text(
-            stringResource(R.string.developer_tools),
-            style = MaterialTheme.typography.headlineLarge
-        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            BackButton(onBack = onBack)
+
+            Text(
+                text = stringResource(R.string.developer_tools),
+                style = MaterialTheme.typography.headlineMedium
+            )
+        }
 
         Card(
             onClick = onOpenRequestEditor,
             modifier = Modifier.fillMaxWidth()
         ) {
+
             Column(
                 modifier = Modifier.padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
+
                 Text(
                     stringResource(R.string.request_editor),
                     style = MaterialTheme.typography.titleMedium
                 )
 
                 Text(
-                    stringResource(R.string.request_editor_description)
+                    stringResource(
+                        R.string.request_editor_description
+                    )
                 )
 
                 Text(
                     stringResource(
-                        if (config.enabled)
-                            R.string.request_override_active
-                        else
-                            R.string.request_override_inactive
+                        R.string.request_manual_only
                     ),
-                    color = if (config.enabled)
-                        MaterialTheme.colorScheme.error
-                    else
-                        MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.primary,
+                    style = MaterialTheme.typography.bodySmall
                 )
+            }
+        }
+        Card(onClick = onOpenConnectionLogs, modifier = Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(16.dp)) {
+                Text(stringResource(R.string.connection_logs_title), style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.connection_logs_description))
             }
         }
     }

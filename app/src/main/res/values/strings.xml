@@ -119,7 +119,7 @@
     <string name="developer_tools">Developer Tools</string>
     <string name="developer_tools_description">Advanced debugging and experimentation</string>
     <string name="request_editor">Request Editor</string>
-    <string name="request_editor_description">Inspect and customize telemetry requests</string>
+    <string name="request_editor_description">Create and send custom telemetry requests manually</string>
     <string name="request_enable_override">Enable Override</string>
     <string name="request_override_active">Override active</string>
     <string name="request_override_inactive">Override disabled</string>
@@ -134,9 +134,7 @@
     <string name="request_invalid_json">Invalid JSON object</string>
     <string name="request_reset">Reset</string>
     <string name="request_warning_title">Experimental Feature</string>
-    <string name="request_warning">Custom JSON changes the data sent to your server. Changing device IDs may overwrite other device records. Use a dedicated test device ID and a server you control.</string>
-    <string name="request_reset_message">Disable override and restore default request settings?</string>
-    <string name="request_run">Run</string>
+    <string name="request_warning">This will send the custom JSON to your configured server. Using an existing device ID may overwrite its record. Use a dedicated test device ID and a server you control.</string>    <string name="request_reset_message">Restore the default JSON template and generate a new test device ID? No request will be sent.</string>    <string name="request_run">Run</string>
     <string name="request_ready">Ready</string>
     <string name="request_success">Success</string>
     <string name="request_failed">Error</string>
@@ -158,5 +156,41 @@
     <string name="battery_alert_delete">Delete</string>
     <string name="battery_alert_delete_message">Delete this battery alert rule?</string>
 
+    <!-- Battery alert custom notification -->
 
+    <string name="battery_alert_custom_notification">Custom notification</string>
+    <string name="battery_alert_notification_title">Notification title (optional)</string>
+    <string name="battery_alert_notification_message">Notification message (optional)</string>
+    <string name="battery_alert_notification_hint">Leave empty to use the default notification text.</string>
+    <string name="battery_alert_available_variables">Available variables</string>
+    <string name="battery_alert_variable_description">{device} — Device name\n{battery} — Battery level\n{threshold} — Battery threshold\n{condition} — Alert condition\n{time} — Trigger time\n{os} — Device platform</string>
+    <string name="battery_alert_channel_name">Battery alerts</string>
+    <string name="battery_alert_channel_description">Notifications triggered by battery alert rules.</string>
+    <string name="battery_alert_default_title">{device} battery alert</string>
+    <string name="battery_alert_default_message" formatted="false">Battery level: {battery}% (Condition: {condition} {threshold}%)</string>
+    <string name="request_manual_only">Manual requests only</string>
+    <string name="request_manual_description">Requests are sent only when you press Run and confirm. Automatic battery synchronization is not affected.</string>
+    <string name="about_app">About PowerMesh</string>
+    <string name="about_app_description">Version and project information</string>
+    <string name="about_version">Version %1$s</string>
+    <string name="about_github">GitHub Project</string>
+    <string name="about_github_description">View the project and source code</string>
+    <string name="about_link_failed">Unable to open the project page</string>
+    <string name="about_back">Back</string>
+    <!-- Connection Logs -->
+    <string name="connection_logs_title">Connection Logs</string>
+    <string name="connection_logs_description">View server requests and connection errors</string>
+    <string name="connection_logs_copy">Copy</string>
+    <string name="connection_logs_clear">Clear</string>
+    <string name="connection_logs_all">ALL</string>
+    <string name="connection_logs_info">INFO</string>
+    <string name="connection_logs_warn">WARN</string>
+    <string name="connection_logs_error">ERROR</string>
+    <string name="connection_logs_count">%1$d / %2$d logs</string>
+    <string name="connection_logs_empty">No connection logs</string>
+    <string name="connection_logs_health">Health check</string>
+    <string name="connection_logs_fetch">Fetch devices</string>
+    <string name="connection_logs_upload">Telemetry upload</string>
+    <string name="connection_logs_manual">Manual request</string>
+    <string name="connection_logs_rename">Rename device</string>
 </resources>

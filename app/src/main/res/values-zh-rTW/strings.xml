@@ -117,7 +117,7 @@
     <string name="developer_tools">開發者工具</string>
     <string name="developer_tools_description">進階除錯與實驗功能</string>
     <string name="request_editor">請求編輯器</string>
-    <string name="request_editor_description">檢視與自訂遙測請求</string>
+    <string name="request_editor_description">手動建立並發送自訂遙測請求</string>
     <string name="request_enable_override">啟用請求覆寫</string>
     <string name="request_override_active">請求覆寫已啟用</string>
     <string name="request_override_inactive">請求覆寫已停用</string>
@@ -132,8 +132,7 @@
     <string name="request_invalid_json">無效的 JSON 物件</string>
     <string name="request_reset">重設</string>
     <string name="request_warning_title">實驗性功能</string>
-    <string name="request_warning">自訂 JSON 將改變傳送至伺服器的資料。修改裝置識別碼可能覆寫其他裝置紀錄。請使用獨立的測試裝置識別碼及自己管理的伺服器。</string>
-    <string name="request_reset_message">停用請求覆寫並恢復預設設定？</string>
+    <string name="request_warning">此操作將自訂 JSON 傳送至目前設定的伺服器。使用既有的裝置識別碼可能覆寫其紀錄，請使用獨立的測試裝置識別碼及自己管理的伺服器。</string>
     <string name="request_run">執行</string>
     <string name="request_ready">待執行</string>
     <string name="request_success">成功</string>
@@ -154,4 +153,44 @@
     <string name="battery_alert_delete">刪除</string>
     <string name="battery_alert_delete_message">確定要刪除這條電量通知規則嗎？</string>
 
+    <!-- 電量預警自訂通知 -->
+
+    <string name="battery_alert_custom_notification">自訂通知</string>
+    <string name="battery_alert_notification_title">通知標題（選填）</string>
+    <string name="battery_alert_notification_message">通知內容（選填）</string>
+    <string name="battery_alert_notification_hint">留空將使用預設通知文字。</string>
+    <string name="battery_alert_available_variables">可用變數</string>
+    <string name="battery_alert_variable_description">{device} — 裝置名稱\n{battery} — 目前電量\n{threshold} — 電量門檻\n{condition} — 觸發條件\n{time} — 觸發時間\n{os} — 裝置 平台</string>
+    <string name="battery_alert_channel_name">電量預警</string>
+    <string name="battery_alert_channel_description">符合電量預警規則時發送的通知。</string>
+    <string name="battery_alert_default_title">{device} 電量預警</string>
+    <string name="battery_alert_default_message" formatted="false">目前電量：{battery}%（觸發條件：{condition} {threshold}%）</string>
+
+    <string name="request_manual_only">僅手動發送請求</string>
+    <string name="request_manual_description">僅在點擊執行並確認後發送請求，不會影響正常裝置的自動電量同步。</string>
+    <string name="about_app">關於此軟體</string>
+    <string name="about_app_description">版本與專案資訊</string>
+    <string name="about_version">版本 %1$s</string>
+    <string name="about_github">GitHub 專案</string>
+    <string name="about_github_description">查看專案與原始碼</string>
+    <string name="about_link_failed">無法開啟專案頁面</string>
+    <string name="about_back">返回</string>
+
+    <!-- Connection Logs -->
+    <string name="connection_logs_title">連線紀錄</string>
+    <string name="connection_logs_description">查看伺服器請求與連線錯誤</string>
+    <string name="connection_logs_copy">複製</string>
+    <string name="connection_logs_clear">清除</string>
+    <string name="connection_logs_all">全部</string>
+    <string name="connection_logs_info">資訊</string>
+    <string name="connection_logs_warn">警告</string>
+    <string name="connection_logs_error">錯誤</string>
+    <string name="connection_logs_count">%1$d / %2$d 筆紀錄</string>
+    <string name="connection_logs_empty">尚無連線紀錄</string>
+    <string name="connection_logs_health">伺服器健康檢查</string>
+    <string name="connection_logs_fetch">取得裝置資料</string>
+    <string name="connection_logs_upload">電量資料上傳</string>
+    <string name="connection_logs_manual">手動請求</string>
+    <string name="connection_logs_rename">重新命名裝置</string>
+    <string name="request_reset_message">是否還原預設 JSON 範本並產生新的測試裝置 ID？此操作不會傳送任何請求。</string>
 </resources>

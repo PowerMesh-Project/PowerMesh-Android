@@ -23,6 +23,10 @@ import com.xier.powermesh.data.BatteryAlertRule
 import com.xier.powermesh.data.BatteryAlertSettings
 import com.xier.powermesh.data.DeviceInfo
 
+import com.xier.powermesh.ui.components.BackButton
+
+import com.xier.powermesh.data.BatteryAlertMonitor
+
 @Composable
 fun BatteryAlertEditorScreen(
     devices: List<DeviceInfo>,
@@ -56,6 +60,18 @@ fun BatteryAlertEditorScreen(
         mutableStateOf(existingRule?.deviceId)
     }
 
+    var notificationTitle by rememberSaveable(ruleId, serverUrl) {
+        mutableStateOf(
+            existingRule?.notificationTitle ?: ""
+        )
+    }
+
+    var notificationMessage by rememberSaveable(ruleId, serverUrl) {
+        mutableStateOf(
+            existingRule?.notificationMessage ?: ""
+        )
+    }
+
     var expanded by remember {
         mutableStateOf(false)
     }
@@ -86,14 +102,14 @@ fun BatteryAlertEditorScreen(
             .padding(16.dp)
     ) {
 
+        // Navigation
+
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
 
-            TextButton(onClick = onBack) {
-                Text(stringResource(R.string.back))
-            }
+            BackButton(onBack = onBack)
 
             Spacer(Modifier.weight(1f))
 
@@ -114,6 +130,8 @@ fun BatteryAlertEditorScreen(
                 }
             }
         }
+
+        // Scrollable editor
 
         Column(
             modifier = Modifier
@@ -288,6 +306,7 @@ fun BatteryAlertEditorScreen(
 
                     DropdownMenu(
                         expanded = expanded,
+
                         onDismissRequest = {
                             expanded = false
                         }
@@ -335,9 +354,111 @@ fun BatteryAlertEditorScreen(
                     )
                 }
             }
+
+            HorizontalDivider()
+
+            // Custom notification settings
+
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+
+                verticalArrangement =
+                    Arrangement.spacedBy(12.dp)
+            ) {
+
+                Text(
+                    text = stringResource(
+                        R.string.battery_alert_custom_notification
+                    ),
+
+                    style = MaterialTheme.typography.titleMedium
+                )
+
+                // Notification title
+
+                OutlinedTextField(
+                    value = notificationTitle,
+
+                    onValueChange = {
+                        notificationTitle = it
+                    },
+
+                    label = {
+                        Text(
+                            stringResource(
+                                R.string.battery_alert_notification_title
+                            )
+                        )
+                    },
+
+                    singleLine = true,
+
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                // Notification message
+
+                OutlinedTextField(
+                    value = notificationMessage,
+
+                    onValueChange = {
+                        notificationMessage = it
+                    },
+
+                    label = {
+                        Text(
+                            stringResource(
+                                R.string.battery_alert_notification_message
+                            )
+                        )
+                    },
+
+                    minLines = 3,
+
+                    maxLines = 6,
+
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                Text(
+                    text = stringResource(
+                        R.string.battery_alert_notification_hint
+                    ),
+
+                    style = MaterialTheme.typography.bodySmall,
+
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+
+                HorizontalDivider()
+
+                // Available template variables
+
+                Text(
+                    text = stringResource(
+                        R.string.battery_alert_available_variables
+                    ),
+
+                    style = MaterialTheme.typography.titleSmall
+                )
+
+                Text(
+                    text = stringResource(
+                        R.string.battery_alert_variable_description
+                    ),
+
+                    style = MaterialTheme.typography.bodySmall,
+
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+
+            Spacer(Modifier.height(8.dp))
         }
 
         Spacer(Modifier.height(16.dp))
+
+        // Save rule
 
         Button(
             enabled = canSave,
@@ -353,16 +474,34 @@ fun BatteryAlertEditorScreen(
                     thresholdValue ?: return@Button
 
                 val rule = existingRule?.copy(
+
                     deviceId = device.id,
+
                     deviceName = device.name,
+
                     condition = condition,
-                    threshold = level
-                ) ?: BatteryAlertRule(
-                    deviceId = device.id,
-                    deviceName = device.name,
-                    condition = condition,
+
                     threshold = level,
-                    serverUrl = serverUrl
+
+                    notificationTitle = notificationTitle,
+
+                    notificationMessage = notificationMessage
+
+                ) ?: BatteryAlertRule(
+
+                    deviceId = device.id,
+
+                    deviceName = device.name,
+
+                    condition = condition,
+
+                    threshold = level,
+
+                    serverUrl = serverUrl,
+
+                    notificationTitle = notificationTitle,
+
+                    notificationMessage = notificationMessage
                 )
 
                 if (
@@ -371,6 +510,12 @@ fun BatteryAlertEditorScreen(
                         rule
                     )
                 ) {
+                    BatteryAlertMonitor.process(
+                        context = context.applicationContext,
+                        device = device,
+                        serverUrl = serverUrl
+                    )
+
                     onBack()
                 }
             }

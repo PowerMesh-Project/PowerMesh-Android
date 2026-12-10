@@ -33,15 +33,15 @@ import android.os.Build
 import android.widget.Toast
 
 import androidx.activity.result.contract.ActivityResultContracts
-
 import com.xier.powermesh.service.BatteryMonitorService
 import com.xier.powermesh.service.MonitoringState
-
 import com.xier.powermesh.ui.BackgroundMonitoringScreen
-
 import com.xier.powermesh.data.MonitoringSettings
-
 import com.xier.powermesh.data.DeviceStatusSettings
+import com.xier.powermesh.ui.AboutScreen
+import com.xier.powermesh.ui.ConnectionLogsScreen
+
+import com.xier.powermesh.data.BatteryAlertMonitor
 
 class MainActivity : AppCompatActivity() {
 
@@ -102,8 +102,10 @@ class MainActivity : AppCompatActivity() {
                             currentScreen == AppScreen.BACKGROUND_MONITORING ||
                             currentScreen == AppScreen.DEVELOPER_TOOLS ||
                             currentScreen == AppScreen.REQUEST_EDITOR ||
+                            currentScreen == AppScreen.CONNECTION_LOGS ||
                             currentScreen == AppScreen.BATTERY_ALERTS ||
-                            currentScreen == AppScreen.BATTERY_ALERT_EDITOR,
+                            currentScreen == AppScreen.BATTERY_ALERT_EDITOR ||
+                            currentScreen == AppScreen.ABOUT,
 
                 onBack = {
                     when (currentScreen) {
@@ -120,6 +122,10 @@ class MainActivity : AppCompatActivity() {
                             currentScreen = AppScreen.SETTINGS
                         }
 
+                        AppScreen.CONNECTION_LOGS -> {
+                            currentScreen = AppScreen.DEVELOPER_TOOLS
+                        }
+
                         AppScreen.REQUEST_EDITOR -> {
                             currentScreen = AppScreen.DEVELOPER_TOOLS
                         }
@@ -130,6 +136,10 @@ class MainActivity : AppCompatActivity() {
 
                         AppScreen.BATTERY_ALERT_EDITOR -> {
                             currentScreen = AppScreen.BATTERY_ALERTS
+                        }
+
+                        AppScreen.ABOUT -> {
+                            currentScreen = AppScreen.SETTINGS
                         }
 
                         else -> Unit
@@ -171,8 +181,10 @@ class MainActivity : AppCompatActivity() {
                                             currentScreen == AppScreen.BACKGROUND_MONITORING ||
                             currentScreen == AppScreen.DEVELOPER_TOOLS ||
                             currentScreen == AppScreen.REQUEST_EDITOR ||
+                            currentScreen == AppScreen.CONNECTION_LOGS ||
                             currentScreen == AppScreen.BATTERY_ALERTS ||
-                            currentScreen == AppScreen.BATTERY_ALERT_EDITOR,
+                            currentScreen == AppScreen.BATTERY_ALERT_EDITOR ||
+                                            currentScreen == AppScreen.ABOUT,
 
                                 onClick = {
                                     currentScreen = AppScreen.SETTINGS
@@ -270,6 +282,9 @@ class MainActivity : AppCompatActivity() {
                                     lastSync = lastSync,
                                     isSyncing = isSyncing,
                                     isMonitoring = isMonitoring,
+                                    onBatteryAlertsChanged = { enabled ->
+                                        setBatteryAlerts(enabled)
+                                    },
 
                                     onMonitoringChanged = { enabled ->
 
@@ -288,6 +303,10 @@ class MainActivity : AppCompatActivity() {
 
                                     onOpenBatteryAlerts = {
                                         currentScreen = AppScreen.BATTERY_ALERTS
+                                    },
+
+                                    onOpenAbout = {
+                                        currentScreen = AppScreen.ABOUT
                                     },
 
                                     onOpenDeveloperTools = {
@@ -332,6 +351,14 @@ class MainActivity : AppCompatActivity() {
                             }
 
 
+                            AppScreen.ABOUT -> {
+                                AboutScreen(
+                                    onBack = {
+                                        currentScreen = AppScreen.SETTINGS
+                                    }
+                                )
+                            }
+
                             AppScreen.DEVELOPER_TOOLS -> {
                                 DeveloperToolsScreen(
                                     onBack = {
@@ -339,8 +366,17 @@ class MainActivity : AppCompatActivity() {
                                     },
                                     onOpenRequestEditor = {
                                         currentScreen = AppScreen.REQUEST_EDITOR
+                                    },
+                                    onOpenConnectionLogs = {
+                                        currentScreen = AppScreen.CONNECTION_LOGS
                                     }
                                 )
+                            }
+
+                            AppScreen.CONNECTION_LOGS -> {
+                                ConnectionLogsScreen(onBack = {
+                                    currentScreen = AppScreen.DEVELOPER_TOOLS
+                                })
                             }
 
                             AppScreen.REQUEST_EDITOR -> {
@@ -379,16 +415,9 @@ class MainActivity : AppCompatActivity() {
         ) { granted ->
 
             if (granted) {
-
                 startBatteryMonitoring()
-
             } else {
-
-                Toast.makeText(
-                    this,
-                    getString(R.string.message_notification_permission),
-                    Toast.LENGTH_SHORT
-                ).show()
+                notificationPermissionDenied()
             }
         }
 
@@ -457,6 +486,148 @@ class MainActivity : AppCompatActivity() {
         } else {
 
             startBatteryMonitoring()
+        }
+    }
+    private val batteryAlertPermissionLauncher =
+        registerForActivityResult(
+            ActivityResultContracts.RequestPermission()
+        ) { granted ->
+
+            if (granted) {
+                setBatteryAlerts(true)
+            } else {
+                setBatteryAlerts(false)
+                notificationPermissionDenied()
+            }
+        }
+
+    private fun setBatteryAlerts(enabled: Boolean) {
+
+        if (!enabled) {
+
+            BatteryAlertSettings.setEnabled(this, false)
+
+            return
+        }
+
+        if (
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            checkSelfPermission(
+                Manifest.permission.POST_NOTIFICATIONS
+            ) != PackageManager.PERMISSION_GRANTED
+        ) {
+            batteryAlertPermissionLauncher.launch(
+                Manifest.permission.POST_NOTIFICATIONS
+            )
+            return
+        }
+
+        com.xier.powermesh.service.BatteryAlertNotifier.createChannel(this)
+
+        val manager = getSystemService(
+            android.app.NotificationManager::class.java
+        )
+
+        val channel = manager.getNotificationChannel(
+            com.xier.powermesh.service.BatteryAlertNotifier.CHANNEL_ID
+        )
+
+        if (
+            !manager.areNotificationsEnabled() ||
+            channel?.importance ==
+            android.app.NotificationManager.IMPORTANCE_NONE
+        ) {
+            BatteryAlertSettings.setEnabled(this, false)
+
+            Toast.makeText(
+                this,
+                getString(R.string.message_notification_permission),
+                Toast.LENGTH_SHORT
+            ).show()
+
+            startActivity(
+                Intent(
+                    android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS
+                ).putExtra(
+                    android.provider.Settings.EXTRA_APP_PACKAGE,
+                    packageName
+                )
+            )
+
+            return
+        }
+
+        BatteryAlertSettings.setEnabled(this, true)
+
+        val serverUrl = viewModel.serverUrl.value
+
+        viewModel.devices.value.forEach { device ->
+
+            BatteryAlertMonitor.process(
+                context = applicationContext,
+                device = device,
+                serverUrl = serverUrl
+            )
+        }
+    }
+    private fun openNotificationSettings() {
+        startActivity(
+            Intent(
+                android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS
+            ).putExtra(
+                android.provider.Settings.EXTRA_APP_PACKAGE,
+                packageName
+            )
+        )
+    }
+
+    private fun notificationPermissionDenied() {
+        Toast.makeText(
+            this,
+            getString(R.string.message_notification_permission),
+            Toast.LENGTH_SHORT
+        ).show()
+
+        if (
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            checkSelfPermission(
+                Manifest.permission.POST_NOTIFICATIONS
+            ) != PackageManager.PERMISSION_GRANTED &&
+            !shouldShowRequestPermissionRationale(
+                Manifest.permission.POST_NOTIFICATIONS
+            )
+        ) {
+            openNotificationSettings()
+        }
+    }
+    override fun onResume() {
+        super.onResume()
+
+        if (!BatteryAlertSettings.enabled.value) {
+            return
+        }
+
+        val manager = getSystemService(
+            android.app.NotificationManager::class.java
+        )
+
+        val channel = manager.getNotificationChannel(
+            com.xier.powermesh.service.BatteryAlertNotifier.CHANNEL_ID
+        )
+
+        val permissionDenied =
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                    checkSelfPermission(
+                        Manifest.permission.POST_NOTIFICATIONS
+                    ) != PackageManager.PERMISSION_GRANTED
+
+        if (
+            permissionDenied ||
+            !manager.areNotificationsEnabled() ||
+            channel?.importance ==
+            android.app.NotificationManager.IMPORTANCE_NONE
+        ) {
+            setBatteryAlerts(false)
         }
     }
 }
