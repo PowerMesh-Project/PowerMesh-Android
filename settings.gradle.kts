@@ -24,4 +24,3 @@ dependencyResolutionManagement {
 
 rootProject.name = "PowerMesh"
 include(":app")
-include(":wear")
