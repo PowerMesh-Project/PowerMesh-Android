@@ -1,196 +1,114 @@
-# PowerMesh
+# PowerMesh Android
 
-[繁體中文](README.md) | **English**
+[繁體中文](README.md) | [English](README.en.md)
 
-An open-source, local-first, self-hosted battery monitoring application for Android, with experimental Wear OS support.
+![License](https://img.shields.io/badge/License-GPL--3.0--only-blue)
+![Platform](https://img.shields.io/badge/Platform-Android-green)
+![Architecture](https://img.shields.io/badge/Architecture-GMS--free-green)
 
-PowerMesh brings battery information from multiple devices into a unified dashboard, giving users greater control over their own device data.
+PowerMesh is a cross-platform battery monitoring system built around a self-hosted server. The Android client collects, synchronizes, and displays device battery information, allowing users to monitor their devices through their own infrastructure.
 
-## Release Status
-
-- Android: v0.2.0 release candidate
-- Wear OS: Experimental — development paused
-- Wear OS APK is not included in the v0.2.0 release.
-
-Wear OS source code is retained for future development. The current Wear OS release build has a known startup compatibility issue.
+The project prioritizes user control, open-source software, and reduced reliance on proprietary services.
 
 ## Features
 
-### Battery Monitoring
+- **Device monitoring:** View battery levels, charging status, and available power information for local and remote devices.
+- **Battery synchronization:** Send device telemetry to a self-hosted PowerMesh Server through an HTTP API.
+- **Device management:** View device details and remove unwanted device records.
+- **Meshtastic:** Read battery information from supported nodes over BLE (experimental).
+- **Battery alerts:** Local and remote device alerts with configurable thresholds, comparison conditions, notification content, duplicate notification prevention, persistent rules, and stale remote data filtering.
+- **Connection Logs:** HTTP API connection records, status codes, and request durations, with INFO, WARN, and ERROR filtering, copying, clearing, persistence, and automatic rotation.
+- **Settings and About:** Configure the server URL, check connectivity, and view application version information.
 
-- Real-time local battery monitoring
-- Battery level and charging status
-- Battery voltage and temperature
-- Device information
-- Offline local battery monitoring
+## System Architecture
 
-### Cross-Device Monitoring
-
-- Self-hosted server integration
-- Remote device battery monitoring
-- Automatic and manual synchronization
-- Customizable device dashboard
-- Device renaming
-- Online, idle and offline status detection
-- Background battery synchronization
-
-### Wear OS (Experimental)
-
-> Development is currently paused. The following features are not considered production-ready.
-
-- Watch battery monitoring
-- Battery data synchronization through Wear OS Data Layer
-- Watch face complication support
-
-### Developer Tools
-
-- Configurable server URL
-- Server connection testing
-- HTTP request inspection
-- Custom JSON request editor
-- Manual API request execution
-
-### Other Features
-
-- English and Traditional Chinese
-- Configurable monitoring settings
-- Battery alert configuration (experimental)
-
-## Architecture
-
-PowerMesh is designed around a self-hosted architecture.
-
-```text
-Android Phone ──────────┐
-Android Tablet ─────────┤
-                        ├── PowerMesh Server
-Linux Client ───────────┤
-                        │
-Wear OS ── Android ─────┘
+```mermaid
+flowchart LR
+    M[Meshtastic Node] <-->|BLE| A[Android Client]
+    A <-->|HTTP API| S[PowerMesh Server]
+    L[Linux Client] -->|HTTP API| S
+    T[Other Android Devices] <-->|HTTP API| S
+    S --- D[(SQLite)]
 ```
 
-The server stores battery telemetry and makes device information available to connected clients. Users can operate their own server without relying on a centralized PowerMesh cloud service.
+PowerMesh Server can be deployed on a personal server, home lab, or another trusted host. Android and Linux clients exchange battery information through the server.
 
-## Requirements
+Use a local network or a VPN such as WireGuard for secure remote access. VPN functionality is not built into the app and is not required for local network access. Do not expose an unprotected HTTP API directly to the public Internet.
 
-| Platform | Minimum requirement |
-|---|---|
-| Android | Android 8.0 (API 26) |
-| Wear OS (Experimental) | API 30 |
-| Server | Compatible PowerMesh Server |
+## GMS-free Architecture
 
-Wear OS Data Layer synchronization currently requires Google Play Services.
+The current Android build removes the Google Play Services Wearable dependency. Its release runtime classpath no longer contains GMS libraries. Core functionality uses the Android Framework, AndroidX, Jetpack Compose, BLE, and HTTP APIs.
 
-## Privacy and Data Ownership
+Wear OS Data Layer integration is currently disabled. The legacy `wear/` module remains in the source repository but is excluded from the current Android build. No Wear OS APK is provided.
 
-- No PowerMesh account required
-- Local battery monitoring works offline
-- Users choose their own server
-- Battery telemetry is sent to the configured server
-- No centralized PowerMesh cloud service required
+Compatibility testing across GMS-free devices is not yet complete.
 
-HTTPS or a trusted private VPN is recommended for remote server connections.
+## Installation and Usage
+
+1. Deploy [PowerMesh Server](https://github.com/PowerMesh-Project/PowerMesh-Server).
+2. Download an available release APK from [GitHub Releases](https://github.com/PowerMesh-Project/PowerMesh-Android/releases).
+3. Install the app and enter your server URL in Settings.
+4. Ensure your device can reach the server through a local network or VPN.
+5. Grant permissions required for features such as notifications and Bluetooth as needed.
+
+Example server URL: `http://192.168.1.100:8000` (replace it with your own server address).
 
 ## Build from Source
 
-Requirements:
-
-- Android SDK 37
-- Compatible JDK and Android Gradle Plugin environment
-
-Build Android debug APK:
+Requirements: Android Studio or a compatible JDK, Android SDK, and the included Gradle Wrapper. The minimum Android version is Android 8.0 (API 26).
 
 ```bash
+git clone https://github.com/PowerMesh-Project/PowerMesh-Android.git
+cd PowerMesh-Android
 ./gradlew :app:assembleDebug
 ```
 
-Build Wear OS (experimental development only):
+The debug APK is generated in `app/build/outputs/apk/debug/`.
+
+To build a release:
 
 ```bash
-./gradlew :wear:assembleDebug
+./gradlew :app:lintRelease :app:assembleRelease
 ```
 
-Build Android release APK:
-
-```bash
-./gradlew :app:assembleRelease
-```
-
-Release APKs may require signing before installation.
-
-## Technology Stack
-
-- Kotlin
-- Jetpack Compose
-- Material 3
-- AndroidX
-- MVVM
-- Kotlin Coroutines
-- OkHttp
-- REST API
-- JSON
-- Wear OS Data Layer
+Release APKs must be signed before distribution. Private signing keys must not be committed to the repository.
 
 ## Project Structure
 
 ```text
-PowerMesh/
-├── app/                    Android application
-├── wear/                   Wear OS application
-├── gradle/                 Build configuration
-├── licenses/               Third-party licenses
-├── README.md               Traditional Chinese documentation
-├── README.en.md            English documentation
-├── LICENSE
-├── LICENSE-EXCEPTION.md
-└── THIRD_PARTY_NOTICES.md
+PowerMesh-Android/
+├── app/                    # Android client
+├── wear/                   # Legacy Wear OS module (disabled)
+├── gradle/                 # Gradle Wrapper and version catalog
+├── licenses/               # Third-party licenses and dependency records
+├── LICENSE                 # GPLv3 license text
+├── LICENSE-EXCEPTION.md    # Additional linking permission for legacy GMS integration
+├── THIRD_PARTY_NOTICES.md  # Third-party notices
+├── README.md
+└── README.en.md
 ```
 
-## Roadmap
+## PowerMesh Ecosystem
 
-- [x] Local battery monitoring
-- [x] Self-hosted server integration
-- [x] Cross-device monitoring
-- [x] Customizable dashboard
-- [x] Background synchronization
-- [ ] Stable Wear OS integration (development paused)
-- [x] Developer tools
-- [x] English and Traditional Chinese
-- [ ] Complete battery alert system
-- [ ] Bluetooth accessory integration
-- [ ] Meshtastic integration
-- [ ] Explore GMS-independent synchronization
-- [ ] Improved server authentication
-- [ ] Additional platform support
-
-## Development Philosophy
-
-Software should be accessible to everyone, and understandable to those who are curious.
-
-- Practicality and reliability first
-- Open-source development
-- User control and data ownership
-- Local-first architecture
-- Self-hosted infrastructure
-- Technical transparency
-- Platform independence where practical
-- Learning through experimentation
-
-Open technologies and standard protocols are preferred, while proprietary SDKs are accepted when necessary for functionality and reliability. Exploring alternatives should not come at the expense of existing functionality.
-
-Technology should empower users rather than restrict them to a particular ecosystem.
-
-## Contributing
-
-Contributions, bug reports, feature suggestions, and technical discussions are welcome.
+- [PowerMesh Project](https://github.com/PowerMesh-Project)
+- [PowerMesh Android](https://github.com/PowerMesh-Project/PowerMesh-Android)
+- [PowerMesh Linux](https://github.com/PowerMesh-Project/PowerMesh-Linux)
+- [PowerMesh Server](https://github.com/PowerMesh-Project/PowerMesh-Server)
 
 ## License
 
-PowerMesh is licensed under the GNU General Public License v3.0 only (GPL-3.0-only), with an additional linking permission for specified Google Play Services libraries.
+PowerMesh Android source code is licensed under the GNU General Public License version 3 only (GPL-3.0-only). The current Android build does not depend on Google Play Services and therefore does not rely on the GMS linking exception for distribution of that build.
 
-- [GPL-3.0 License](LICENSE)
-- [Linking Exception](LICENSE-EXCEPTION.md)
+The retained [Linking Exception](LICENSE-EXCEPTION.md) documents additional permission for legacy GMS integration. Its presence does not mean that the current Android APK includes GMS. Third-party components remain subject to their respective license terms.
+
+- [GPLv3 License](LICENSE)
 - [Third-Party Notices](THIRD_PARTY_NOTICES.md)
-- [Dependency License Inventory](licenses/DEPENDENCIES.md)
+- [Third-Party License Files](licenses/)
 
-Third-party components remain subject to their own licenses. Combined binary redistribution requirements remain under review.
+Corresponding source code for a release APK should be identified by the Git tag or commit specified for that release.
+
+## Contributing
+
+Bug reports, feature suggestions, and pull requests are welcome. Do not include private server URLs, credentials, or other sensitive information in public reports.
+
+PowerMesh is an independent open-source project under active development.
