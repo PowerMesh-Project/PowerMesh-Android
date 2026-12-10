@@ -246,4 +246,3 @@ over third-party components.
 
 The dependency report records resolved dependencies but does not
 constitute a complete license compliance certification.
-
